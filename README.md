@@ -1,6 +1,6 @@
 # Tawafar (توافر) — Nationwide Medicine Availability & Pharmacy Trust Network
 
-**Tawafar** is an ASP.NET Core MVC web platform built for the **Digital Egypt Pioneers Initiative (DEPI)**. It solves a critical healthcare challenge in Egypt: patients wasting hours visiting pharmacies only to discover a needed medicine is out of stock. Tawafar connects patients with **verified pharmacies** carrying live, freshness-tracked inventory—combining **bilingual English/Arabic search**, **Haversine distance + reliability smart ranking**, **interactive Leaflet mapping**, **atomic medicine reservations with 4-digit pickup verification**, and **crowdsourced self-healing stock audits**.
+**Tawafar** is an ASP.NET Core MVC web platform built for the **Digital Egypt Pioneers Initiative (DEPI)**. It solves a critical healthcare challenge in Egypt: patients wasting hours visiting pharmacies only to discover a needed medicine is out of stock. Tawafar connects patients with **verified pharmacies** carrying live, freshness-tracked inventory—combining **bilingual English/Arabic search**, **Haversine distance + reliability smart ranking**, **dark-mode-aware interactive Leaflet mapping**, **atomic medicine reservations with 4-digit pickup verification**, **custom role-aware onboarding with SMTP email confirmation**, **OpenFDA-assisted catalog requests with Admin regulatory approval**, and **crowdsourced self-healing stock audits**.
 
 > **Release 1 MVP Scope:** Seeded with realistic Egyptian pharmacies across **Cairo & Qalyubia** (Nasr City, Maadi, Heliopolis, Shubra El-Kheima, Qaha, and Benha) and 15 common Egyptian catalog medicines, engineered for nationwide deployment across Egypt.
 
@@ -34,25 +34,28 @@ flowchart LR
 
 - **Rewarding Accuracy:** Pharmacies that keep inventory fresh (`<= 24h`), confirm reservations within 10 minutes, and fulfill pickups via verified 4-digit codes earn higher **Reliability** and **Freshness** scores—pushing them to the top of patient search results.
 - **Self-Correcting Accountability:** Stale listings (`> 48h`) and disputed stock (`3+` contradicting patient `OutOfStock` reports within 12 hours) automatically drop to **`Unknown`** and lose reservation eligibility until the pharmacist verifies or recounts stock.
+- **Email-Confirmed Identity Defense:** Requiring verified email confirmation (`EmailSettings:RequireConfirmedAccount`, defaulting to `true`) strengthens the Trust Incentive Loop by blocking automated disposable or fake accounts from flooding pharmacies with coordinated `OutOfStock` sabotage reports or bogus reservation holds.
 
 ### Platform Roles
 
 | Role | Access Scope | Core Capabilities |
 | --- | --- | --- |
-| **Guest / Patient (`User`)** | Public Search (`/`), Patient Portal (`/Reservation/*`, `/Confirmation/*`) | **Guests:** Bilingual search (`NameEn`, `NameAr`, `GenericName`), category/district/GPS filtering, List & Leaflet Map toggle, Smart Rank inspection (without ever seeing exact stock counts).<br>**Authenticated Users:** Reserve `1–3` units (max `2` active reservations), view 4-digit pickup codes in **My Reservations**, cancel holds, and submit crowdsourced stock confirmations. |
-| **Pharmacy Owner (`PharmacyOwner`)** | Owner-Scoped Dashboard (`/Pharmacy/*`) | Supports multi-branch management (`pharmacyId` switcher). Inspects 5-component Reliability Score breakdown, resolves Alerts & Stale Inventory via 1-click single/bulk confirmation, manages private stock quantities & low-stock thresholds, and processes the Reservations Queue (Confirm / Fulfill via 4-digit code / Cancel with reason). |
-| **Platform Admin (`Admin`)** | Governance Console (`/Admin/*`) | Monitors KPIs & **Needs Review** queue (`PendingReview`, verified pharmacies `< 60%` reliability, active incidents, items under review), verifies/rejects/suspends pharmacies with mandatory audit reasons, moderates crowdsourced incidents, manages the medicine catalog non-destructively, and audits every mutation in `AuditLogs`. |
+| **Guest / Patient (`User`)** | Public Search (`/`), Patient Portal (`/Reservation/*`, `/Confirmation/*`), Custom Registration (`/Identity/Account/Register`) | **Guests:** Bilingual search (`NameEn`, `NameAr`, `GenericName`), category/district/GPS filtering, List & theme-aware Leaflet Map toggle, Smart Rank inspection (without ever seeing exact stock counts), and Light/Dark Mode toggle.<br>**Registered & Confirmed Users:** Self-register as Patient (`User`), reserve `1–3` units (max `2` active reservations), view 4-digit pickup codes in **My Reservations**, cancel holds, and submit crowdsourced stock confirmations. |
+| **Pharmacy Owner (`PharmacyOwner`)** | Owner-Scoped Dashboard (`/Pharmacy/*`), Onboarding (`/Pharmacy/RegisterPharmacy`) | Self-registers as `PharmacyOwner` (after email confirmation) and submits pharmacy profile, license, location, and hours into `PendingReview` (`65.0%` baseline). Supports multi-branch management (`pharmacyId` switcher), 5-component Reliability Score breakdown, 1-click single/bulk stock confirmation, searchable catalog picker (`UpsertInventory`), inline stock updates, **OpenFDA-assisted Request New Medicine** (`IsActive = false` for Admin review), and Reservations Queue fulfillment via 4-digit code. |
+| **Platform Admin (`Admin`)** | Governance Console (`/Admin/*`) *(cannot self-register)* | Monitors KPIs & **Needs Review** queue (`PendingReview`, verified pharmacies `< 60%` reliability, active incidents, items under review), verifies/rejects/suspends pharmacies with mandatory audit reasons, moderates crowdsourced incidents, adds catalog items (with optional OpenFDA autofill), **reviews & approves pharmacy-requested medicines** (`ReviewAndApproveMedicine`) and reclassifies regulatory status (`OTC`, `PrescriptionOnly`, `Controlled`), toggles catalog status non-destructively, and audits every mutation in `AuditLogs`. |
 
 ### Tech Stack & Clean Architecture
 
 - **Framework:** ASP.NET Core MVC on **.NET 10.0** (`net10.0`)
 - **ORM & Database:** Entity Framework Core (`10.0.13`) + **Microsoft SQL Server** with `EnableRetryOnFailure()` transient fault resilience
-- **Security & Identity:** ASP.NET Core Identity (`ApplicationUser`, `IdentityRole`) with controller/action `[Authorize]` / `[Authorize(Roles = ...)]`, service-layer ownership checks (`Forbid()` on cross-pharmacy access), and `[ValidateAntiForgeryToken]` on all state-changing `POST` endpoints
-- **Frontend & Mapping:** Razor Views, **Bootstrap 5**, **Bootstrap Icons**, and **Leaflet 1.9.4 + OpenStreetMap** tiles with browser Geolocation API integration
+- **Security & Identity:** ASP.NET Core Identity (`ApplicationUser`, `IdentityRole`) with custom `Register`, `RegisterConfirmation`, `ConfirmEmail`, and `ResendEmailConfirmation` Razor Pages; strict server-side role allowlisting (`User` or `PharmacyOwner`, never `Admin`); `EmailSettings:RequireConfirmedAccount` (default `true`); controller/action `[Authorize]` / `[Authorize(Roles = ...)]`; service-layer ownership checks (`Forbid()` on cross-pharmacy access); and `[ValidateAntiForgeryToken]` on all state-changing `POST` endpoints
+- **Frontend, Theme System & Mapping:** Razor Views, **Bootstrap 5.3**, **Bootstrap Icons**, semantic Light & Dark Mode CSS custom properties (`wwwroot/css/site.css`), zero-flash inline `<head>` theme script (`localStorage` + `prefers-color-scheme` fallback) with navbar Sun/Moon toggle (`wwwroot/js/site.js`), **OpenFDA autofill client** (`wwwroot/js/openfda-autofill.js`), and **Leaflet 1.9.4** (OpenStreetMap tiles in Light Mode, CARTO Dark All tiles with automatic OSM + CSS filter fallback in Dark Mode) with browser Geolocation API integration
+- **External Drug Metadata Integration:** **OpenFDA Global Drug Database (`https://api.fda.gov/drug/ndc.json`)** queried server-side via `IHttpClientFactory` (`ExternalDrugLookupService.HttpClientName = "OpenFdaClient"`, 5-second timeout) strictly as a 1-click metadata autofill helper with graceful offline fallback
+- **Email Confirmation (`IEmailSender`):** **`SmtpEmailSender`** + `EmailSettings` + `ConfirmationEmailHelper` delivering branded HTML confirmation emails via SMTP, with automatic console logging and one-click UI fallback when SMTP credentials are omitted
 - **Clean Architecture Layers:**
   - **Thin Controllers (`Controllers/`):** Route handling, authentication context, model validation, and TempData feedback only—no inline business math.
-  - **Scoped Business Services (`Services/`):** `IMedicineSearchService`, `IRankingService`, `IInventoryService`, `ITrustService`, `IReservationService`, `IPharmacyDashboardService`, `IAdminService`, `IAuditService`, plus `EgyptTimeHelper` and `ExecutionStrategyHelper`.
-  - **Dedicated `ViewModels/`:** EF Core domain entities (`Models/`) are never passed directly to Razor views.
+  - **Scoped Business Services (`Services/`):** `IMedicineSearchService`, `IRankingService`, `IInventoryService`, `ITrustService`, `IReservationService`, `IPharmacyDashboardService`, `IAdminService`, `IAuditService`, `IExternalDrugLookupService`, `IEmailSender` (`SmtpEmailSender` with `EmailSettings` & `ConfirmationEmailHelper`), plus `EgyptTimeHelper` and `ExecutionStrategyHelper`.
+  - **Dedicated `ViewModels/`:** EF Core domain entities (`Models/`) are never passed directly to Razor views; shared form patterns reside in `ValidationPatterns`.
 
 ---
 
@@ -144,12 +147,62 @@ stateDiagram-v2
 
 ---
 
+### Custom Registration, Pharmacy Onboarding & Email Confirmation
+
+- **Custom Role-Aware Registration (`/Identity/Account/Register`):**
+  - Overrides the default Identity scaffold (`Areas/Identity/Pages/Account/Register.cshtml` & `.cshtml.cs`) to collect **First Name** (`2–70` chars), **Last Name** (`2–70` chars), **Phone Number** (validated against `ValidationPatterns.PhoneRegex` for Egyptian mobile/landline and international formats), **Email**, **Password**, and **Account Type** selection cards.
+  - **Strict Server-Side Allowlist:** Only `Patient / Customer` (`DbSeeder.Roles.User`, default) or `Pharmacy Owner` (`DbSeeder.Roles.PharmacyOwner`) are accepted—**`Admin` accounts can never self-register**.
+- **Pharmacy Owner Onboarding Flow (`PharmacyController.RegisterPharmacy` / `PharmacyDashboardService.RegisterPharmacyAsync`):**
+  - When a newly registered `PharmacyOwner` visits `/Pharmacy` with no owned pharmacies (`PharmacyScopeStatus.NoPharmacyOwned`), `PharmacyController.Index` displays `_RegisterPharmacyForm.cshtml` (pre-populating the owner's phone number and offering an Egyptian city datalist plus a **Set 24/7 Hours** `00:00–23:59` helper).
+  - Submitting validates unique license numbers (case-insensitively), resolves Egyptian governorate/district coordinates (`ResolveEgyptLocation`), creates the `Pharmacy` in **`VerificationStatus.PendingReview`** with a **`65.0%` neutral reliability/accuracy baseline** (`ValidInteractionCount = 0`), logs `PharmacySubmitted` to `AuditLogs`, and queues it for Admin approval. While `PendingReview`, the pharmacy is hidden from public search, though the owner can pre-populate inventory.
+- **SMTP Email Confirmation & Smart Fallback (`SmtpEmailSender`, `EmailSettings`, `ConfirmationEmailHelper`):**
+  - `Program.cs` binds the `EmailSettings` configuration section and reads `EmailSettings:RequireConfirmedAccount` (defaulting to `true`).
+  - `ConfirmationEmailHelper` issues Base64Url-encoded confirmation tokens pointing to `/Identity/Account/ConfirmEmail` (preserving safe local `returnUrl`, defaulting to `~/Pharmacy` for `PharmacyOwner` and `~/` for `User`) and builds responsive HTML email bodies wrapped by `SmtpEmailSender.WrapWithTawafarTemplate` (`Tawafar • توافر` branded header, CTA button, and copyable URL).
+  - **`/Identity/Account/ConfirmEmail`** and **`/Identity/Account/ResendEmailConfirmation`** complete verification and allow requesting fresh tokens without leaking whether an email is registered.
+  - **Zero-Config Fallback:** When `EmailSettings:SmtpHost` or `EmailSettings:Username` is omitted (`!EmailSettings.IsSmtpConfigured`), `SmtpEmailSender` safely logs the confirmation link to the application console without crashing, and both `RegisterConfirmation` and `ResendEmailConfirmation` display a **Development / Demo Mode Notice** with a one-click **Confirm Email Account** button. All seeded demo accounts in `DbSeeder` have `EmailConfirmed = true`.
+  - **Trust Loop Synergy:** Enforcing confirmed emails deters scripted or throwaway account creation aimed at submitting fake `OutOfStock` reports or holding reservation stock.
+
+---
+
+### Pharmacy Inventory Management, OpenFDA Autofill & Regulatory Gate
+
+- **Upgraded Pharmacy Inventory Tools (`/Pharmacy/Inventory`):**
+  - **Searchable Catalog Picker (`UpsertInventoryAsync`):** Owners filter unstocked active catalog medicines in real time by English, Arabic, generic name, or category, inspect a live preview card, and save initial `Quantity` (`0–100,000`) and `LowStockThreshold` (`0–10,000`). Server-side `InventoryService.UpsertInventoryAsync` prevents adding new inventory for inactive (`!IsActive`) medicines.
+  - **Inline Stock Editing & 1-Click Verification:** Inline `Quantity` and `LowStockThreshold` updates immediately re-derive status, resolve open/escalated incidents, log `InventoryCreated`/`InventoryUpdated`, and recalculate reliability scores. `ConfirmInventory` lets owners verify single rows or the entire inventory without changing counts.
+- **`ExternalDrugLookupService` (OpenFDA 1-Click Autofill Helper):**
+  - Uses `IHttpClientFactory` (`"OpenFdaClient"`, base address `https://api.fda.gov/`, **5-second timeout**) to query `drug/ndc.json` by English brand or generic name tokens (minimum `2` characters).
+  - Parses, scores, and deduplicates up to `8` `ExternalDrugMatch` candidates containing `BrandName`, `GenericName`, `Strength`, `DosageForm`, `PackageSizeHint`, `CategoryHint` / `SuggestedCategory` (mapped from FDA pharmacologic classes and active ingredients to Tawafar's 5 Egyptian categories), `SuggestedRegulatoryClass`, and `DeaSchedule`.
+  - **Graceful Offline Fallback & Strict Boundary:** Handles timeouts (`OperationCanceledException`), offline/DNS errors (`HttpRequestException`), HTTP `404` / `429` rate limits, and JSON errors cleanly so staff can always enter details manually. OpenFDA is **strictly a 1-click autofill helper** in `_OpenFdaAutofillPanel.cshtml` (`wwwroot/js/openfda-autofill.js`)—never a live runtime dependency for patient search.
+- **"Request New Medicine → Admin Regulatory Review" Workflow:**
+
+```mermaid
+flowchart LR
+    A["Pharmacy Owner<br/>Requests Missing Drug<br/>(Optional OpenFDA Autofill)"] --> B["Saved Safely:<br/>IsActive = false<br/>PrescriptionType = PrescriptionOnly"]
+    B --> C["Logged to AuditLogs<br/>(MedicineRequested + SuggestedClass)"]
+    C --> D["Admin Panel (/Admin/Medicines)<br/>Pending Review Queue"]
+    D --> E["Admin Verifies Arabic Name,<br/>Category & Regulatory Class<br/>(OTC / PrescriptionOnly / Controlled)"]
+    E --> F["MedicineApproved (IsActive = true)<br/>Controlled Drugs Stay Reservation-Locked"]
+```
+
+  1. **Pharmacy Request (`POST /Pharmacy/RequestMedicine`):** Owners submit missing drugs with optional `NameAr` (defaults to `NameEn`), optional `PackageSize` (defaults to `"Standard Pack"`), and a `SuggestedPrescriptionType` hint. `InventoryService.RequestMedicineAsync` checks for catalog duplicates and **always persists the new `Medicine` with `IsActive = false` and `PrescriptionType = PrescriptionType.PrescriptionOnly`**—pharmacies cannot self-publish or downgrade controlled items—logging `MedicineRequested` (including the suggested class) to `AuditLogs`.
+  2. **Admin Regulatory Verification (`POST /Admin/ReviewAndApproveMedicine` & `POST /Admin/UpdateMedicineRegulatoryClass`):** Inactive/requested medicines surface highlighted at the top of `/Admin/Medicines` with a pending count badge and requester summary. Admins confirm or enter the Arabic name (`NameAr`), confirm category, and explicitly assign **`OTC`**, **`PrescriptionOnly`**, or **`Controlled`** before activating (`MedicineApproved`), or reclassify any catalog entry later (`MedicineRegulatoryClassUpdated`)—guaranteeing controlled substances (e.g., *Tramadol*, *Pregabalin*) remain blocked from online reservations.
+
+---
+
+### UI/UX Design System & Zero-Flash Light/Dark Mode
+
+- **Bootstrap 5.3 CSS Custom Property System (`wwwroot/css/site.css`):** Defines paired `[data-bs-theme="light"]` (`:root`) and `[data-bs-theme="dark"]` design tokens (`--tawafar-canvas`, `--tawafar-surface-card`, `--tawafar-surface-elevated`, `--tawafar-teal`, `--tawafar-hero-bg`, `--tawafar-rank-*`, `--tawafar-pickup-bg`, `--tawafar-role-*`) bridged directly to Bootstrap `--bs-*` variables across cards, modals, tables, forms, callouts, and role selection cards.
+- **Zero-Flash Theme Initialization & Toggle (`Views/Shared/_Layout.cshtml`, `wwwroot/js/site.js`):** An inline `<script>` inside `<head>` reads `localStorage.getItem('tawafar-theme')` (falling back to `prefers-color-scheme: dark`) and sets `data-bs-theme` on `<html>` before the browser paints, preventing light-to-dark flicker. Theme CSS transitions (`html.tawafar-theme-transitioning`) activate only on explicit Sun/Moon navbar clicks (`#tawafarThemeToggle`), which also update ARIA state, tooltips, and emit `tawafar:themechange`.
+- **Dark-Mode-Aware Leaflet Map (`Views/Home/Index.cshtml`):** Listens to `tawafar:themechange` and switches tile layers dynamically—**OpenStreetMap** in Light Mode and **CARTO Dark All** (`dark_all`) in Dark Mode—with automatic fallback to OSM tiles plus `.tawafar-map-tile-fallback` CSS filtering if dark tiles fail to load, alongside themed popups, zoom controls, attribution bar, and marker borders.
+
+---
+
 ### Concurrency, Resilience & Governance
 
 - **Atomic Stock Updates:** Stock deduction (`CreateReservationAsync`), cancellation restoration (`CancelReservationAsync`), and overdue expiry (`ExpireOverdueReservationsAsync`) use EF Core **`ExecuteUpdateAsync`** with SQL-level guards (`!i.IsUnderReview && i.Quantity >= quantity`, active status checks) inside explicit database transactions to prevent double-selling and race conditions.
 - **Transient Fault Retries:** SQL Server is configured with `EnableRetryOnFailure()`. Multi-step transactional writes run through `ExecutionStrategyHelper.ExecuteRetryableAsync`, which clears `DbContext.ChangeTracker` before any retry attempt so stale uncommitted entities are never reused.
 - **Strict Owner-Scoped Authorization:** `PharmacyController` verifies ownership of `pharmacyId`, `inventoryRecordId`, and `reservationId` via `IPharmacyDashboardService`, returning **`Forbid()`** (`403`) on any cross-pharmacy access attempt and **`NotFound()`** (`404`) when an entity does not exist.
-- **Immutable Audit Trail (`AuditLogs`):** Every inventory mutation, bulk confirmation, level-2 escalation, reservation lifecycle event, pharmacy status transition, incident moderation, and medicine catalog toggle writes an append-only row to `AuditLogs` with UTC timestamp, actor ID/email, action, target entity/ID, and contextual details.
+- **Immutable Audit Trail (`AuditLogs`):** Every pharmacy onboarding submission (`PharmacySubmitted`), inventory mutation, bulk confirmation, level-2 escalation, reservation lifecycle event, pharmacy status transition, incident moderation, and medicine request/approval/reclassification/toggle (`MedicineRequested`, `MedicineApproved`, `MedicineRegulatoryClassUpdated`, `MedicineActivated`, `MedicineDeactivated`) writes an append-only row to `AuditLogs` with UTC timestamp, actor ID/email, action, target entity/ID, and contextual details.
 
 ---
 
@@ -179,32 +232,37 @@ All state-changing `POST` routes enforce `[ValidateAntiForgeryToken]`. Standard 
 | :---: | --- | --- | --- |
 | `POST` | `/Confirmation/Submit` | Authenticated | Submits `Available`, `OutOfStock`, or `Discrepancy` confirmation (24h cooldown per user/pharmacy/medicine), evaluates 12h escalation (Level 1 / Level 2), and recalculates pharmacy reliability. Params: `PharmacyId`, `MedicineId`, `Result`, `ReturnUrl`. |
 
-### Pharmacy Owner Portal (`PharmacyController` — `[Authorize(Roles = "PharmacyOwner")]`)
+### Pharmacy Owner Portal (`PharmacyController` — `[Authorize]`)
 
-All actions verify pharmacy/record/reservation ownership (`Forbid()` on mismatch).
+All owner actions verify pharmacy/record/reservation ownership (`Forbid()` on mismatch).
 
 | HTTP Method | Route / Endpoint | Access / Role | Purpose / Key Parameters |
 | :---: | --- | --- | --- |
-| `GET` | `/Pharmacy` or `/Pharmacy/Index` | `PharmacyOwner` | Overview dashboard: Reliability Score 5-part breakdown, KPIs, Alerts & Stale Inventory panel, and branch selector. Optional query param: `pharmacyId`. Lazily expires overdue reservations. |
-| `GET` | `/Pharmacy/Inventory` | `PharmacyOwner` | Lists stocked medicines (including private `Quantity` & `LowStockThreshold`), freshness/review status, and active catalog dropdown for `pharmacyId`. |
-| `GET` | `/Pharmacy/Reservations` | `PharmacyOwner` | Reservations queue (`PendingConfirmation` & `Confirmed` first) for `pharmacyId`. Lazily expires overdue reservations. |
+| `GET` | `/Pharmacy` or `/Pharmacy/Index` | `PharmacyOwner` | Overview dashboard (Reliability Score 5-part breakdown, KPIs, Alerts & Stale Inventory panel, branch selector) or `_RegisterPharmacyForm` onboarding view when the owner has no pharmacy yet. Optional query param: `pharmacyId`. Lazily expires overdue reservations. |
+| `POST` | `/Pharmacy/RegisterPharmacy` | `PharmacyOwner` | Submits a new pharmacy profile into `PendingReview` with a `65.0%` baseline and logs `PharmacySubmitted`. Params: `Name`, `LicenseNumber`, `City`, `Address`, `Phone`, `OpeningTime`, `ClosingTime`. |
+| `GET` | `/Pharmacy/Inventory` | `PharmacyOwner` | Lists stocked medicines (including private `Quantity` & `LowStockThreshold`), searchable unstocked catalog picker, freshness/review status, and Request New Medicine modal for `pharmacyId`. Redirects to `/Pharmacy/Index` if no pharmacy is owned. |
+| `GET` | `/Pharmacy/Reservations` | `PharmacyOwner` | Reservations queue (`PendingConfirmation` & `Confirmed` first) for `pharmacyId`. Lazily expires overdue reservations. Redirects to `/Pharmacy/Index` if no pharmacy is owned. |
 | `POST` | `/Pharmacy/ConfirmInventory` | `PharmacyOwner` | One-click confirmation of one item (`inventoryRecordId`) or entire pharmacy inventory (`inventoryRecordId` omitted) without changing stock counts; clears `IsUnderReview` & resolves open incidents. Params: `pharmacyId`, `inventoryRecordId`, `returnAction` (`Index` or `Inventory`). |
-| `POST` | `/Pharmacy/UpsertInventory` | `PharmacyOwner` | Adds or updates `Quantity` (`0–100,000`) & `LowStockThreshold` (`0–10,000`) for a catalog medicine, resolves open incidents, and recalculates reliability. Params: `PharmacyId`, `MedicineId`, `Quantity`, `LowStockThreshold`. |
+| `POST` | `/Pharmacy/UpsertInventory` | `PharmacyOwner` | Adds an active catalog medicine or updates `Quantity` (`0–100,000`) & `LowStockThreshold` (`0–10,000`), blocks new stock for inactive medicines, resolves open incidents, and recalculates reliability. Params: `PharmacyId`, `MedicineId`, `Quantity`, `LowStockThreshold`. |
 | `POST` | `/Pharmacy/ConfirmReservation` | `PharmacyOwner` | Confirms a `PendingConfirmation` reservation within 10 min, generates a random 4-digit `PickupCode`, and sets a 2-hour hold. Params: `reservationId`, `pharmacyId`. |
 | `POST` | `/Pharmacy/FulfillReservation` | `PharmacyOwner` | Verifies the 4-digit `PickupCode` (`^\d{4}$`), marks reservation `Fulfilled`, writes audit log, and recalculates reliability. Params: `ReservationId`, `PharmacyId`, `PickupCode`. |
 | `POST` | `/Pharmacy/CancelReservation` | `PharmacyOwner` | Cancels an active reservation (`CancelledByPharmacy`), atomically restores stock, and recalculates reliability. Params: `ReservationId`, `PharmacyId`, `CancelReason` (required, `3–300` chars). |
+| `GET` | `/Pharmacy/LookupExternalDrug` | `Admin`, `PharmacyOwner` | Server-side JSON lookup querying OpenFDA (`api.fda.gov/drug/ndc.json`, 5s timeout) for 1-click metadata autofill. Query param: `query` (min `2` chars). Returns `{ succeeded, message, matches }`. |
+| `POST` | `/Pharmacy/RequestMedicine` | `PharmacyOwner` | Submits a missing medicine for Admin regulatory review (`IsActive = false`, forced safe default `PrescriptionOnly`, logged as `MedicineRequested`). Params: `PharmacyId`, `NameEn`, `NameAr` (optional), `GenericName`, `Strength`, `DosageForm`, `PackageSize` (optional), `CategoryId`, `SuggestedPrescriptionType`. |
 
 ### Platform Admin Governance (`AdminController` — `[Authorize(Roles = "Admin")]`)
 
 | HTTP Method | Route / Endpoint | Access / Role | Purpose / Key Parameters |
 | :---: | --- | --- | --- |
-| `GET` | `/Admin` or `/Admin/Index` | `Admin` | Admin KPI summary and **Needs Review** pharmacy queue (`PendingReview`, verified reliability `< 60%`, active incidents, or items under review). |
+| `GET` | `/Admin` or `/Admin/Index` | `Admin` | Admin KPI summary (including pending medicines badge) and **Needs Review** pharmacy queue (`PendingReview`, verified reliability `< 60%`, active incidents, or items under review). |
 | `GET` | `/Admin/Pharmacies` | `Admin` | Lists all pharmacies with status counters and optional `status` filter (`PendingReview`, `Verified`, `Rejected`, `Suspended`). |
 | `POST` | `/Admin/UpdatePharmacyStatus` | `Admin` | Approves, rejects, suspends, or reactivates a pharmacy with mandatory audit log reason. Params: `PharmacyId`, `TargetStatus`, `Reason` (`3–500` chars), `ReturnFilter`. |
 | `GET` | `/Admin/Incidents` | `Admin` | Lists crowdsourced inconsistency incidents ordered by severity & recency; optional `state` filter (`Open`, `Escalated`, `Resolved`, `Dismissed`). |
 | `POST` | `/Admin/ResolveIncident` | `Admin` | Marks an `Open`/`Escalated` incident `Resolved` or `Dismissed` (dismissing also clears `InventoryRecord.IsUnderReview`). Params: `IncidentId`, `TargetState`, `Reason` (`3–500` chars), `ReturnFilter`. |
-| `GET` | `/Admin/Medicines` | `Admin` | Global catalog list with stocked pharmacy & reservation counts. Query params: `searchTerm`, `activeFilter`. |
-| `POST` | `/Admin/AddMedicine` | `Admin` | Adds a new active catalog medicine. Params: `NameEn`, `NameAr`, `GenericName`, `Strength`, `DosageForm`, `PackageSize`, `CategoryId`, `PrescriptionType`. |
+| `GET` | `/Admin/Medicines` | `Admin` | Global catalog list highlighting pending/inactive & pharmacy-requested items first, with stocked pharmacy & reservation counts. Query params: `searchTerm`, `activeFilter` (`true` / `false`). |
+| `POST` | `/Admin/AddMedicine` | `Admin` | Adds a new active catalog medicine (supports OpenFDA autofill). Params: `NameEn`, `NameAr`, `GenericName`, `Strength`, `DosageForm`, `PackageSize`, `CategoryId`, `PrescriptionType`. |
+| `POST` | `/Admin/ReviewAndApproveMedicine` | `Admin` | Verifies Arabic name, category, and Egyptian regulatory classification (`OTC`, `PrescriptionOnly`, `Controlled`) and activates (`IsActive = true`) a pending/requested medicine; logs `MedicineApproved`. Params: `MedicineId`, `NameAr`, `CategoryId`, `PrescriptionType`, `ReviewNote` (optional), `SearchTerm`, `ActiveFilter`. |
+| `POST` | `/Admin/UpdateMedicineRegulatoryClass` | `Admin` | Reclassifies a medicine's `PrescriptionType` (`OTC`, `PrescriptionOnly`, `Controlled`) and logs `MedicineRegulatoryClassUpdated`. Params: `MedicineId`, `PrescriptionType`, `Reason` (optional), `SearchTerm`, `ActiveFilter`. |
 | `POST` | `/Admin/ToggleMedicineStatus` | `Admin` | Non-destructive soft toggle of `Medicine.IsActive` (preserves historical inventory & reservations). Params: `medicineId`, `searchTerm`, `activeFilter`. |
 | `GET` | `/Admin/AuditLogs` | `Admin` | Paginated immutable `AuditLogs` viewer (newest first). Query params: `page` (default `1`), `pageSize` (default `25`, clamped `10–100`). |
 
@@ -220,8 +278,11 @@ All actions verify pharmacy/record/reservation ownership (`Forbid()` on mismatch
 
 | HTTP Method | Route / Endpoint | Access / Role | Purpose / Key Parameters |
 | :---: | --- | --- | --- |
-| `GET` / `POST` | `/Identity/Account/Login` | Anonymous | Sign in with email/password (displays Development-only Quick Fill demo panel). |
-| `GET` / `POST` | `/Identity/Account/Register` | Anonymous | New user registration (`RequireConfirmedAccount = false`). |
+| `GET` / `POST` | `/Identity/Account/Login` | Anonymous | Sign in with email/password (enforces `EmailSettings:RequireConfirmedAccount`, default `true`; displays Development-only Quick Fill demo panel). |
+| `GET` / `POST` | `/Identity/Account/Register` | Anonymous | Custom registration collecting `FirstName`, `LastName`, `PhoneNumber`, `Email`, `Password`, `ConfirmPassword`, and `AccountType` (allowlisted to `User` or `PharmacyOwner`; Admins cannot self-register). Query/route param: `returnUrl`. |
+| `GET` | `/Identity/Account/RegisterConfirmation` | Anonymous | Post-registration confirmation page (`email`, `returnUrl`). Prompts inbox check when SMTP is configured, or displays a one-click `Confirm Email Account` fallback link when SMTP is unconfigured. |
+| `GET` | `/Identity/Account/ConfirmEmail` | Anonymous | Validates Base64Url confirmation token (`userId`, `code`, `returnUrl`) and marks the user's email confirmed via `UserManager.ConfirmEmailAsync`. |
+| `GET` / `POST` | `/Identity/Account/ResendEmailConfirmation` | Anonymous | Issues a fresh confirmation link for unconfirmed accounts (`Input.Email`), displaying the one-click fallback card if SMTP is unconfigured. Query param: `email`. |
 | `POST` | `/Identity/Account/Logout` | Authenticated | Signs out the current user. |
 | `GET` / `POST` | `/Identity/Account/Manage` | Authenticated | Manage account profile, email, and password. |
 
@@ -229,7 +290,7 @@ All actions verify pharmacy/record/reservation ownership (`Forbid()` on mismatch
 
 ## 4. Demo Accounts & Live Walkthrough Guide
 
-Full demo details are also maintained in [DEMO_ACCOUNTS.md](DEMO_ACCOUNTS.md). All accounts and scenarios below are automatically and idempotently seeded on startup by `DbSeeder`.
+Full demo details are also maintained in [DEMO_ACCOUNTS.md](DEMO_ACCOUNTS.md). All accounts and scenarios below are automatically and idempotently seeded on startup by `DbSeeder` (with `EmailConfirmed = true` pre-set so seeded accounts can sign in immediately without email confirmation).
 
 ### Seeded Accounts
 
@@ -342,6 +403,27 @@ Full demo details are also maintained in [DEMO_ACCOUNTS.md](DEMO_ACCOUNTS.md). A
 
 ---
 
+### Optional: Email Confirmation (SMTP) Setup
+
+Local development and testing work **out of the box without configuring SMTP**:
+
+- By default in `appsettings.json`, `EmailSettings:SmtpHost` and `EmailSettings:Username` are empty while `EmailSettings:RequireConfirmedAccount` is `true`.
+- When SMTP is unconfigured (`!EmailSettings.IsSmtpConfigured`), `SmtpEmailSender` safely logs the confirmation link to the console without throwing, and `RegisterConfirmation` / `ResendEmailConfirmation` display a one-click **Confirm Email Account** fallback button. All seeded demo accounts are also pre-confirmed (`EmailConfirmed = true`).
+
+To test real SMTP email delivery locally using `.NET User Secrets` (never commit SMTP passwords to Git):
+
+```bash
+dotnet user-secrets set "EmailSettings:SmtpHost" "<your-smtp-host>"
+dotnet user-secrets set "EmailSettings:SmtpPort" "587"
+dotnet user-secrets set "EmailSettings:EnableSsl" "true"
+dotnet user-secrets set "EmailSettings:Username" "<your-smtp-username>"
+dotnet user-secrets set "EmailSettings:Password" "<your-smtp-password-or-app-key>"
+dotnet user-secrets set "EmailSettings:FromEmail" "<your-sender-email>"
+dotnet user-secrets set "EmailSettings:FromName" "Tawafar"
+```
+
+---
+
 ### Automatic Migration & Seeding Note
 
 In `Program.cs` (when `!EF.IsDesignTime`), the application automatically executes:
@@ -360,7 +442,7 @@ await DbSeeder.SeedAsync(scope.ServiceProvider);
 When deploying to **MonsterASP.NET** (or any production IIS/Kestrel host):
 
 1. Publish in Release mode (`dotnet publish -c Release`) and ensure **`ASPNETCORE_ENVIRONMENT=Production`** is set on the host (this automatically disables `DemoController` and the Development Quick Fill UI).
-2. Configure the production `ConnectionStrings:DefaultConnection` inside **`appsettings.Production.json`** directly on the host server (or via host environment variables). **Never commit secrets or production credentials to Git**—`appsettings.Production.json` is already excluded in `.gitignore`.
+2. Configure the production `ConnectionStrings:DefaultConnection` and `EmailSettings` (`SmtpHost`, `SmtpPort`, `EnableSsl`, `Username`, `Password`, `FromEmail`, `FromName`, `RequireConfirmedAccount`) inside **`appsettings.Production.json`** directly on the host server (or via host environment variables such as `EmailSettings__SmtpHost`). **Never commit secrets or production credentials to Git**—`appsettings.Production.json` is already excluded in `.gitignore`.
 3. On first startup, `Program.cs` will automatically run `MigrateAsync()` and `DbSeeder.SeedAsync()`; rotate seeded demo passwords or disable/remove demo accounts in production environments.
 
 ---
@@ -369,10 +451,12 @@ When deploying to **MonsterASP.NET** (or any production IIS/Kestrel host):
 
 ### Release 1 (Completed MVP)
 - Bilingual English/Arabic/generic medicine search across verified pharmacies with strict `Quantity` privacy.
-- Smart Search Rank (`Distance 35%`, `Reliability 30%`, `Freshness 20%`, `Stock 15%`) with Haversine distance, 65% new-pharmacy cold-start baseline, and interactive **Leaflet + OpenStreetMap** toggle.
+- Smart Search Rank (`Distance 35%`, `Reliability 30%`, `Freshness 20%`, `Stock 15%`) with Haversine distance, 65% new-pharmacy cold-start baseline, and dark-mode-aware interactive **Leaflet** mapping (OpenStreetMap + CARTO Dark All with OSM fallback).
+- Refined **Bootstrap 5.3** Light & Dark Mode design system (`--tawafar-*` CSS tokens), zero-flash inline `<head>` theme script (`localStorage` + `prefers-color-scheme`), and navbar Sun/Moon toggle.
+- Custom role-aware **Registration & Pharmacy Onboarding** (`Patient / Customer` vs. `Pharmacy Owner` allowlist, `PendingReview` pharmacy queue with `65.0%` baseline) and **SMTP Email Confirmation** (`SmtpEmailSender`, `ConfirmEmail`, `ResendEmailConfirmation`) with zero-config local fallback.
 - Atomic medicine reservations (`ExecuteUpdateAsync`) with 10-minute confirmation window, random 4-digit pickup code verification, 2-hour hold, lazy auto-expiry, Controlled medicine blocking, and Egypt local time (`Africa/Cairo`) operating hours enforcement.
 - Crowdsourced stock confirmations (`24h` rate limit) with 12-hour Level 1 / Level 2 (`Unknown` under review) self-healing escalation.
-- Owner-scoped **Pharmacy Dashboard** (single & bulk 1-click inventory verification, CRUD, reservation fulfillment) and **Admin Governance Console** (pharmacy verification, incident moderation, non-destructive catalog control, paginated immutable `AuditLogs`).
+- Owner-scoped **Pharmacy Dashboard** (searchable catalog picker, inline stock edits, single & bulk 1-click verification, reservation fulfillment, **OpenFDA-assisted Request New Medicine**) and **Admin Governance Console** (pharmacy verification, incident moderation, **OpenFDA autofill**, **Review & Approve** / **Update Class** regulatory medicine gate, non-destructive catalog control, paginated immutable `AuditLogs`).
 
 ### Release 2 (Planned — Communication & Real-Time Operations)
 - **Real-Time Pharmacy Notifications:** Live order and escalation alerts pushed to pharmacies via **SignalR**, **SMS**, and **WhatsApp** notifications.
