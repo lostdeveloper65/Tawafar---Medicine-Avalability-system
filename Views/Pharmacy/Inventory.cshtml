@@ -1,6 +1,9 @@
 @model PharmacyInventoryPageViewModel
 @{
     ViewData["Title"] = "Inventory Management";
+    var unstockedMedicines = Model.CatalogMedicines
+        .Where(m => !m.AlreadyInInventory)
+        .ToList();
 }
 
 <partial name="_PharmacyHeader" model="Model.Header" />
@@ -16,9 +19,9 @@
         <button type="button"
                 class="btn btn-outline-teal rounded-pill px-3 fw-semibold"
                 data-bs-toggle="modal"
-                data-bs-target="#upsertInventoryModal"
-                id="openAddMedicineModalBtn">
-            <i class="bi bi-plus-circle me-1"></i>Add Medicine from Catalog
+                data-bs-target="#requestMedicineModal"
+                id="openRequestMedicineModalBtn">
+            <i class="bi bi-journal-plus me-1"></i>Request New Medicine
         </button>
         <form asp-controller="Pharmacy" asp-action="ConfirmInventory" method="post" asp-antiforgery="true" class="d-inline">
             <input type="hidden" name="pharmacyId" value="@Model.Header.PharmacyId" />
@@ -33,6 +36,131 @@
     </div>
 </div>
 
+<section class="tawafar-card p-3 p-md-4 mb-4" id="addMedicineToStockCard">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h3 class="h6 fw-bold mb-1">
+                <i class="bi bi-plus-circle text-teal me-2"></i>Add Medicine to My Stock
+            </h3>
+            <p class="small text-muted mb-0">
+                Search active Tawafar catalog medicines not yet in your stock and save an initial quantity immediately.
+            </p>
+        </div>
+        <span class="badge rounded-pill bg-teal-subtle text-teal px-3 py-2">
+            @unstockedMedicines.Count available to add
+        </span>
+    </div>
+
+    @if (unstockedMedicines.Count == 0)
+    {
+        <div class="bg-body-tertiary border rounded-4 p-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div class="small text-body-secondary">
+                <i class="bi bi-check-circle-fill text-success me-1"></i>
+                Every active medicine in the Tawafar catalog is already stocked in this pharmacy. Update quantities inline below or request a missing medicine.
+            </div>
+            <button type="button"
+                    class="btn btn-outline-teal btn-sm rounded-pill px-3 fw-semibold"
+                    data-bs-toggle="modal"
+                    data-bs-target="#requestMedicineModal">
+                <i class="bi bi-journal-plus me-1"></i>Request New Medicine
+            </button>
+        </div>
+    }
+    else
+    {
+        <form asp-controller="Pharmacy" asp-action="UpsertInventory" method="post" asp-antiforgery="true" id="addStockForm">
+            <input type="hidden" name="PharmacyId" value="@Model.Header.PharmacyId" />
+
+            <div class="row g-3 align-items-end">
+                <div class="col-12 col-lg-6">
+                    <label for="catalogPickerSearch" class="form-label fw-semibold small mb-1">
+                        Search Active Catalog <span class="text-body-secondary fw-normal">(Not Yet Stocked)</span>
+                    </label>
+                    <div class="input-group input-group-sm mb-2">
+                        <span class="input-group-text tawafar-input-addon">
+                            <i class="bi bi-search text-teal"></i>
+                        </span>
+                        <input type="search"
+                               class="form-control"
+                               id="catalogPickerSearch"
+                               placeholder="Type English, Arabic, generic name, or category..."
+                               autocomplete="off" />
+                        <span class="input-group-text tawafar-input-addon small text-body-secondary" id="catalogPickerCount">
+                            @unstockedMedicines.Count match(es)
+                        </span>
+                    </div>
+
+                    <div id="catalogPickerResults" class="tawafar-picker-results d-none mb-2" role="listbox" aria-label="Matching catalog medicines"></div>
+
+                    <select class="form-select" id="addStockMedicineId" name="MedicineId" required aria-label="Select unstocked medicine">
+                        <option value="">-- Select a medicine to add --</option>
+                        @foreach (var med in unstockedMedicines)
+                        {
+                            var searchBlob = $"{med.NameEn} {med.NameAr} {med.GenericName} {med.Strength} {med.DosageForm} {med.CategoryNameEn}";
+                            <option value="@med.Id"
+                                    data-name-en="@med.NameEn"
+                                    data-name-ar="@med.NameAr"
+                                    data-generic="@med.GenericName"
+                                    data-strength="@med.Strength"
+                                    data-form="@med.DosageForm"
+                                    data-pack="@med.PackageSize"
+                                    data-category="@med.CategoryNameEn"
+                                    data-rx="@med.PrescriptionType.ToDisplayName()"
+                                    data-search="@searchBlob">
+                                @med.DisplayName
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-6 col-sm-4 col-lg-2">
+                    <label for="addStockQuantity" class="form-label fw-semibold small mb-1">Quantity</label>
+                    <input type="number"
+                           class="form-control"
+                           id="addStockQuantity"
+                           name="Quantity"
+                           min="0"
+                           max="100000"
+                           value="10"
+                           required />
+                </div>
+
+                <div class="col-6 col-sm-4 col-lg-2">
+                    <label for="addStockThreshold" class="form-label fw-semibold small mb-1">Low Threshold</label>
+                    <input type="number"
+                           class="form-control"
+                           id="addStockThreshold"
+                           name="LowStockThreshold"
+                           min="0"
+                           max="10000"
+                           value="5"
+                           required />
+                </div>
+
+                <div class="col-12 col-sm-4 col-lg-2">
+                    <button type="submit" class="btn btn-teal rounded-pill px-3 fw-semibold w-100">
+                        <i class="bi bi-plus-circle me-1"></i>Add to Stock
+                    </button>
+                </div>
+            </div>
+
+            <div id="selectedCatalogPreview" class="tawafar-selected-preview p-2 px-3 mt-3 small d-none"></div>
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3 pt-2 border-top small text-body-secondary">
+                <span>
+                    Don't see a product in the active catalog? Submit it for Admin regulatory review (never auto-published).
+                </span>
+                <button type="button"
+                        class="btn btn-link btn-sm text-teal fw-semibold p-0 text-decoration-none"
+                        data-bs-toggle="modal"
+                        data-bs-target="#requestMedicineModal">
+                    <i class="bi bi-globe2 me-1"></i>Request New Medicine (OpenFDA Autofill)
+                </button>
+            </div>
+        </form>
+    }
+</section>
+
 @if (Model.Items.Count == 0)
 {
     <div class="tawafar-card p-5 text-center">
@@ -40,12 +168,14 @@
             <i class="bi bi-box-seam"></i>
         </div>
         <h3 class="h5 fw-bold mb-2">No medicines stocked yet</h3>
-        <p class="text-muted mb-4">Add medicines from the Tawafar catalog to publish real-time availability.</p>
+        <p class="text-muted mb-3">
+            Use the <strong>Add Medicine to My Stock</strong> card above to pick from active catalog medicines, or request a missing medicine.
+        </p>
         <button type="button"
-                class="btn btn-teal rounded-pill px-4"
+                class="btn btn-outline-teal rounded-pill px-4 fw-semibold"
                 data-bs-toggle="modal"
-                data-bs-target="#upsertInventoryModal">
-            <i class="bi bi-plus-circle me-1"></i>Add First Medicine
+                data-bs-target="#requestMedicineModal">
+            <i class="bi bi-journal-plus me-1"></i>Request New Medicine
         </button>
     </div>
 }
@@ -54,7 +184,7 @@ else
     <div class="tawafar-card p-3 p-md-4">
         <div class="table-responsive">
             <table class="table align-middle mb-0">
-                <thead class="table-light">
+                <thead class="tawafar-table-head">
                     <tr>
                         <th>Medicine</th>
                         <th class="text-center">Quantity</th>
@@ -75,6 +205,7 @@ else
                             AvailabilityStatus.OutOfStock => "bg-danger",
                             _ => "bg-secondary"
                         };
+                        var updateFormId = $"rowUpdateForm-{item.InventoryRecordId}";
 
                         <tr class="@(item.IsUnderReview ? "table-warning" : "")">
                             <td>
@@ -85,15 +216,41 @@ else
                                 </div>
                                 @if (item.PrescriptionType == PrescriptionType.Controlled)
                                 {
-                                    <span class="badge bg-dark-subtle text-dark mt-1">Controlled</span>
+                                    <span class="badge bg-danger-subtle text-danger-emphasis border border-danger-subtle mt-1">Controlled</span>
                                 }
                                 else if (item.PrescriptionType == PrescriptionType.PrescriptionOnly)
                                 {
                                     <span class="badge bg-info-subtle text-info-emphasis mt-1">Rx Only</span>
                                 }
+                                else
+                                {
+                                    <span class="badge bg-teal-subtle text-teal mt-1">OTC</span>
+                                }
                             </td>
-                            <td class="text-center fw-bold fs-5">@item.Quantity</td>
-                            <td class="text-center text-muted">@item.LowStockThreshold</td>
+                            <td class="text-center">
+                                <input type="number"
+                                       name="Quantity"
+                                       value="@item.Quantity"
+                                       min="0"
+                                       max="100000"
+                                       form="@updateFormId"
+                                       class="form-control form-control-sm text-center fw-bold mx-auto"
+                                       style="width: 90px;"
+                                       required
+                                       aria-label="Quantity for @item.MedicineNameEn" />
+                            </td>
+                            <td class="text-center">
+                                <input type="number"
+                                       name="LowStockThreshold"
+                                       value="@item.LowStockThreshold"
+                                       min="0"
+                                       max="10000"
+                                       form="@updateFormId"
+                                       class="form-control form-control-sm text-center mx-auto"
+                                       style="width: 80px;"
+                                       required
+                                       aria-label="Low stock threshold for @item.MedicineNameEn" />
+                            </td>
                             <td>
                                 <span class="badge rounded-pill @statusBadgeClass px-3 py-1">
                                     @item.EffectiveStatus.ToDisplayName()
@@ -124,26 +281,32 @@ else
                                 }
                                 else
                                 {
-                                    <span class="badge bg-light text-secondary border">Not Verified Yet</span>
+                                    <span class="badge bg-body-tertiary text-body-secondary border">Not Verified Yet</span>
                                 }
                             </td>
                             <td class="text-end text-nowrap">
-                                <button type="button"
-                                        class="btn btn-outline-teal btn-sm rounded-pill px-3 js-edit-inventory-btn"
-                                        data-bs-toggle="modal"
-                                        data-bs-target="#upsertInventoryModal"
-                                        data-medicine-id="@item.MedicineId"
-                                        data-medicine-name="@item.MedicineNameEn (@item.Strength)"
-                                        data-quantity="@item.Quantity"
-                                        data-threshold="@item.LowStockThreshold">
-                                    <i class="bi bi-pencil-square me-1"></i>Update
-                                </button>
-                                <form asp-controller="Pharmacy" asp-action="ConfirmInventory" method="post" asp-antiforgery="true" class="d-inline ms-1">
+                                <form id="@updateFormId"
+                                      asp-controller="Pharmacy"
+                                      asp-action="UpsertInventory"
+                                      method="post"
+                                      asp-antiforgery="true"
+                                      class="d-inline">
+                                    <input type="hidden" name="PharmacyId" value="@Model.Header.PharmacyId" />
+                                    <input type="hidden" name="MedicineId" value="@item.MedicineId" />
+                                    <button type="submit" class="btn btn-outline-teal btn-sm rounded-pill px-3">
+                                        <i class="bi bi-save me-1"></i>Update Stock
+                                    </button>
+                                </form>
+                                <form asp-controller="Pharmacy"
+                                      asp-action="ConfirmInventory"
+                                      method="post"
+                                      asp-antiforgery="true"
+                                      class="d-inline ms-1">
                                     <input type="hidden" name="pharmacyId" value="@Model.Header.PharmacyId" />
                                     <input type="hidden" name="inventoryRecordId" value="@item.InventoryRecordId" />
                                     <input type="hidden" name="returnAction" value="Inventory" />
                                     <button type="submit" class="btn btn-teal btn-sm rounded-pill px-3">
-                                        <i class="bi bi-check2-circle me-1"></i>Confirm
+                                        <i class="bi bi-check2-circle me-1"></i>Confirm Stock
                                     </button>
                                 </form>
                             </td>
@@ -155,62 +318,94 @@ else
     </div>
 }
 
-<div class="modal fade" id="upsertInventoryModal" tabindex="-1" aria-labelledby="upsertInventoryModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
+<div class="modal fade" id="requestMedicineModal" tabindex="-1" aria-labelledby="requestMedicineModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content border-0 shadow">
-            <form asp-controller="Pharmacy" asp-action="UpsertInventory" method="post" asp-antiforgery="true">
+            <form asp-controller="Pharmacy" asp-action="RequestMedicine" method="post" asp-antiforgery="true" id="requestMedicineForm">
                 <input type="hidden" name="PharmacyId" value="@Model.Header.PharmacyId" />
                 <div class="modal-header border-bottom">
-                    <h5 class="modal-title fw-bold" id="upsertInventoryModalLabel">
-                        <i class="bi bi-box-seam text-teal me-2"></i>Add or Update Medicine Stock
+                    <h5 class="modal-title fw-bold" id="requestMedicineModalLabel">
+                        <i class="bi bi-journal-plus text-teal me-2"></i>Request New Medicine
                     </h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <div class="mb-3">
-                        <label for="upsertMedicineId" class="form-label fw-semibold">Catalog Medicine</label>
-                        <select class="form-select" id="upsertMedicineId" name="MedicineId" required>
-                            <option value="">-- Select a medicine --</option>
-                            @foreach (var med in Model.CatalogMedicines)
-                            {
-                                <option value="@med.Id">
-                                    @med.DisplayName @(med.AlreadyInInventory ? "[Already Stocked]" : "")
-                                </option>
-                            }
-                        </select>
+                    <partial name="_OpenFdaAutofillPanel" model="@("pharmacyFda")" />
+
+                    <div class="tawafar-callout-teal rounded-3 p-2 px-3 small mb-3 d-flex align-items-start gap-2">
+                        <i class="bi bi-shield-lock text-teal fs-6 mt-1"></i>
+                        <div>
+                            <strong>Admin Regulatory Review Required:</strong> Requested medicines are saved as <strong>Inactive</strong> and default safely to <strong>Prescription Only</strong>. An administrator will verify the Egyptian classification (OTC, Prescription Only, or Controlled) before publishing to the live catalog.
+                        </div>
                     </div>
+
                     <div class="row g-3">
-                        <div class="col-6">
-                            <label for="upsertQuantity" class="form-label fw-semibold">Exact Quantity</label>
-                            <input type="number"
-                                   class="form-control"
-                                   id="upsertQuantity"
-                                   name="Quantity"
-                                   min="0"
-                                   max="100000"
-                                   value="10"
-                                   required />
+                        <div class="col-md-6">
+                            <label for="reqMedNameEn" class="form-label fw-semibold">
+                                Brand / English Name <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="reqMedNameEn" name="NameEn" maxlength="200" required />
                         </div>
-                        <div class="col-6">
-                            <label for="upsertThreshold" class="form-label fw-semibold">Low Stock Threshold</label>
-                            <input type="number"
-                                   class="form-control"
-                                   id="upsertThreshold"
-                                   name="LowStockThreshold"
-                                   min="0"
-                                   max="10000"
-                                   value="5"
-                                   required />
+                        <div class="col-md-6">
+                            <label for="reqMedNameAr" class="form-label fw-semibold">
+                                Arabic Name <span class="text-body-secondary fw-normal small">(Optional if unknown)</span>
+                            </label>
+                            <input type="text" class="form-control" id="reqMedNameAr" name="NameAr" dir="rtl" lang="ar" maxlength="200" placeholder="مثال: أوجمنتين" />
                         </div>
-                    </div>
-                    <div class="form-text mt-2">
-                        Saving stock updates sets the item as freshly updated and resolves any open inconsistency alerts for this medicine.
+                        <div class="col-md-6">
+                            <label for="reqMedGeneric" class="form-label fw-semibold">
+                                Generic Name <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="reqMedGeneric" name="GenericName" maxlength="200" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label for="reqMedStrength" class="form-label fw-semibold">
+                                Strength <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="reqMedStrength" name="Strength" placeholder="e.g. 500 mg" maxlength="80" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label for="reqMedDosageForm" class="form-label fw-semibold">
+                                Dosage Form <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="reqMedDosageForm" name="DosageForm" placeholder="e.g. Tablet, Capsule, Syrup" maxlength="80" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label for="reqMedPackageSize" class="form-label fw-semibold">
+                                Package Size <span class="text-body-secondary fw-normal small">(Optional)</span>
+                            </label>
+                            <input type="text" class="form-control" id="reqMedPackageSize" name="PackageSize" placeholder="e.g. 20 Tablets (defaults to Standard Pack)" maxlength="80" />
+                        </div>
+                        <div class="col-md-6">
+                            <label for="reqMedCategory" class="form-label fw-semibold">
+                                Category <span class="text-danger">*</span>
+                            </label>
+                            <select class="form-select" id="reqMedCategory" name="CategoryId" required>
+                                @foreach (var cat in Model.Categories)
+                                {
+                                    <option value="@cat.Id">@cat.NameEn (@cat.NameAr)</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="reqMedSuggestedRx" class="form-label fw-semibold">
+                                Suggested Classification — Admin Verified
+                            </label>
+                            <select class="form-select" id="reqMedSuggestedRx" name="SuggestedPrescriptionType">
+                                <option value="@((int)PrescriptionType.PrescriptionOnly)" selected>Prescription Only (Safe Default)</option>
+                                <option value="@((int)PrescriptionType.OTC)">OTC</option>
+                                <option value="@((int)PrescriptionType.Controlled)">Controlled</option>
+                            </select>
+                            <div class="form-text small">
+                                Hint for Admin review only; saved safely as Prescription Only until approved.
+                            </div>
+                        </div>
                     </div>
                 </div>
                 <div class="modal-footer border-top">
-                    <button type="button" class="btn btn-light rounded-pill px-3" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn tawafar-btn-subtle rounded-pill px-3" data-bs-dismiss="modal">Cancel</button>
                     <button type="submit" class="btn btn-teal rounded-pill px-4 fw-semibold">
-                        <i class="bi bi-save me-1"></i>Save Inventory
+                        <i class="bi bi-send-check me-1"></i>Submit Request for Admin Review
                     </button>
                 </div>
             </form>
@@ -219,29 +414,186 @@ else
 </div>
 
 @section Scripts {
+    <script src="~/js/openfda-autofill.js" asp-append-version="true"></script>
     <script>
         (function () {
-            const modalLabel = document.getElementById('upsertInventoryModalLabel');
-            const medicineSelect = document.getElementById('upsertMedicineId');
-            const qtyInput = document.getElementById('upsertQuantity');
-            const thresholdInput = document.getElementById('upsertThreshold');
+            const searchInput = document.getElementById('catalogPickerSearch');
+            const selectEl = document.getElementById('addStockMedicineId');
+            const countBadge = document.getElementById('catalogPickerCount');
+            const resultsBox = document.getElementById('catalogPickerResults');
+            const previewBox = document.getElementById('selectedCatalogPreview');
 
-            document.getElementById('openAddMedicineModalBtn')?.addEventListener('click', function () {
-                modalLabel.innerHTML = '<i class="bi bi-plus-circle text-teal me-2"></i>Add Medicine from Catalog';
-                medicineSelect.value = '';
-                qtyInput.value = '10';
-                thresholdInput.value = '5';
-            });
+            if (searchInput && selectEl) {
+                const catalogOptions = Array.from(selectEl.options)
+                    .filter((opt) => opt.value !== '')
+                    .map((opt) => ({
+                        value: opt.value,
+                        text: opt.textContent || '',
+                        nameEn: opt.dataset.nameEn || '',
+                        nameAr: opt.dataset.nameAr || '',
+                        generic: opt.dataset.generic || '',
+                        strength: opt.dataset.strength || '',
+                        form: opt.dataset.form || '',
+                        pack: opt.dataset.pack || '',
+                        category: opt.dataset.category || '',
+                        rx: opt.dataset.rx || '',
+                        search: (opt.dataset.search || opt.textContent || '').toLowerCase()
+                    }));
 
-            document.querySelectorAll('.js-edit-inventory-btn').forEach(function (btn) {
-                btn.addEventListener('click', function () {
-                    const medName = btn.dataset.medicineName || 'Medicine';
-                    modalLabel.innerHTML = '<i class="bi bi-pencil-square text-teal me-2"></i>Update Stock: ' + medName;
-                    medicineSelect.value = btn.dataset.medicineId || '';
-                    qtyInput.value = btn.dataset.quantity ?? '0';
-                    thresholdInput.value = btn.dataset.threshold ?? '5';
+                const updatePreview = () => {
+                    if (!previewBox) return;
+                    const chosen = catalogOptions.find((item) => item.value === selectEl.value);
+                    if (!chosen) {
+                        previewBox.classList.add('d-none');
+                        previewBox.replaceChildren();
+                        return;
+                    }
+
+                    previewBox.replaceChildren();
+                    const row = document.createElement('div');
+                    row.className = 'd-flex flex-wrap justify-content-between align-items-center gap-2';
+
+                    const left = document.createElement('div');
+                    const title = document.createElement('strong');
+                    title.textContent = `${chosen.nameEn} (${chosen.strength})`;
+                    const ar = document.createElement('span');
+                    ar.className = 'text-teal ms-2';
+                    ar.setAttribute('dir', 'rtl');
+                    ar.setAttribute('lang', 'ar');
+                    ar.textContent = chosen.nameAr;
+                    const sub = document.createElement('div');
+                    sub.className = 'text-body-secondary';
+                    sub.textContent = `${chosen.generic} • ${chosen.form} (${chosen.pack}) • ${chosen.category}`;
+
+                    left.appendChild(title);
+                    left.appendChild(ar);
+                    left.appendChild(sub);
+
+                    const badge = document.createElement('span');
+                    badge.className = 'badge rounded-pill bg-teal-subtle text-teal';
+                    badge.textContent = chosen.rx;
+
+                    row.appendChild(left);
+                    row.appendChild(badge);
+                    previewBox.appendChild(row);
+                    previewBox.classList.remove('d-none');
+                };
+
+                const renderQuickResults = (matches, hasQuery) => {
+                    if (!resultsBox) return;
+                    resultsBox.replaceChildren();
+
+                    if (!hasQuery || matches.length === 0) {
+                        resultsBox.classList.add('d-none');
+                        return;
+                    }
+
+                    const stack = document.createElement('div');
+                    stack.className = 'd-flex flex-column gap-1';
+
+                    matches.slice(0, 6).forEach((item) => {
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'tawafar-picker-item' + (selectEl.value === item.value ? ' is-selected' : '');
+                        btn.setAttribute('role', 'option');
+
+                        const line1 = document.createElement('div');
+                        line1.className = 'd-flex flex-wrap justify-content-between align-items-center gap-2';
+                        const nameEl = document.createElement('span');
+                        nameEl.className = 'fw-semibold small';
+                        nameEl.textContent = `${item.nameEn} — ${item.strength}`;
+                        const catEl = document.createElement('span');
+                        catEl.className = 'badge rounded-pill bg-body-tertiary text-body border';
+                        catEl.textContent = item.rx;
+                        line1.appendChild(nameEl);
+                        line1.appendChild(catEl);
+
+                        const line2 = document.createElement('div');
+                        line2.className = 'small text-body-secondary';
+                        line2.textContent = `${item.generic} • ${item.form} • ${item.category}`;
+
+                        btn.appendChild(line1);
+                        btn.appendChild(line2);
+                        btn.addEventListener('click', () => {
+                            selectEl.value = item.value;
+                            updatePreview();
+                            stack.querySelectorAll('.tawafar-picker-item').forEach((el) => el.classList.remove('is-selected'));
+                            btn.classList.add('is-selected');
+                        });
+                        stack.appendChild(btn);
+                    });
+
+                    resultsBox.appendChild(stack);
+                    resultsBox.classList.remove('d-none');
+                };
+
+                const filterCatalog = () => {
+                    const term = (searchInput.value || '').trim().toLowerCase();
+                    const previousValue = selectEl.value;
+                    const matches = term
+                        ? catalogOptions.filter((item) => item.search.includes(term))
+                        : catalogOptions;
+
+                    selectEl.replaceChildren();
+                    const placeholder = document.createElement('option');
+                    placeholder.value = '';
+                    placeholder.textContent = matches.length > 0
+                        ? `-- Select from ${matches.length} medicine(s) --`
+                        : '-- No matching unstocked medicines --';
+                    selectEl.appendChild(placeholder);
+
+                    matches.forEach((item) => {
+                        const opt = document.createElement('option');
+                        opt.value = item.value;
+                        opt.textContent = item.text;
+                        selectEl.appendChild(opt);
+                    });
+
+                    if (matches.some((item) => item.value === previousValue)) {
+                        selectEl.value = previousValue;
+                    } else if (matches.length === 1 && term.length > 0) {
+                        selectEl.value = matches[0].value;
+                    } else {
+                        selectEl.value = '';
+                    }
+
+                    if (countBadge) {
+                        countBadge.textContent = `${matches.length} match(es)`;
+                    }
+
+                    renderQuickResults(matches, term.length > 0);
+                    updatePreview();
+                };
+
+                searchInput.addEventListener('input', filterCatalog);
+                selectEl.addEventListener('change', () => {
+                    updatePreview();
+                    if (resultsBox && !resultsBox.classList.contains('d-none')) {
+                        renderQuickResults(
+                            (searchInput.value || '').trim()
+                                ? catalogOptions.filter((item) => item.search.includes(searchInput.value.trim().toLowerCase()))
+                                : [],
+                            (searchInput.value || '').trim().length > 0);
+                    }
                 });
-            });
+            }
+
+            if (window.TawafarOpenFda) {
+                window.TawafarOpenFda.attach({
+                    rootSelector: '#pharmacyFdaRoot',
+                    applyRegulatoryHint: false,
+                    postImportHint: 'Add Arabic name if known, then submit for Admin regulatory verification.',
+                    fields: {
+                        nameEn: '#reqMedNameEn',
+                        genericName: '#reqMedGeneric',
+                        strength: '#reqMedStrength',
+                        dosageForm: '#reqMedDosageForm',
+                        packageSize: '#reqMedPackageSize',
+                        categorySelect: '#reqMedCategory',
+                        focusAfterImport: '#reqMedNameAr'
+                    }
+                });
+            }
         })();
     </script>
 }

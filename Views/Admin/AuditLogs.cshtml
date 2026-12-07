@@ -13,14 +13,14 @@
                 Read-only immutable audit trail ordered newest-first (Egypt local time).
             </p>
         </div>
-        <span class="badge rounded-pill bg-light text-dark border px-3 py-2">
+        <span class="badge rounded-pill bg-body-tertiary text-body border px-3 py-2">
             Total Entries: @Model.TotalCount &bull; Page @Model.CurrentPage / @Model.TotalPages
         </span>
     </div>
 
     @if (Model.Logs.Count == 0)
     {
-        <div class="bg-light rounded-4 p-4 text-center text-muted">
+        <div class="bg-body-tertiary border rounded-4 p-4 text-center text-muted">
             No audit log entries recorded yet.
         </div>
     }
@@ -28,7 +28,7 @@
     {
         <div class="table-responsive">
             <table class="table table-sm align-middle mb-0">
-                <thead class="table-light">
+                <thead class="tawafar-table-head">
                     <tr>
                         <th>Timestamp (Egypt)</th>
                         <th>Actor</th>

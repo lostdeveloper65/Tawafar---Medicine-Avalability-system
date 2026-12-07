@@ -1,0 +1,120 @@
+@page
+@model Tawafar_v1.Areas.Identity.Pages.Account.RegisterConfirmationModel
+@{
+    ViewData["Title"] = "Confirm Your Registration";
+}
+
+<div class="row justify-content-center py-2">
+    <div class="col-12 col-lg-8 col-xl-7">
+        <div class="tawafar-hero p-4 mb-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div>
+                    <span class="badge rounded-pill tawafar-hero-badge fw-semibold mb-2 px-3 py-2">
+                        <i class="bi bi-envelope-check me-1"></i>Tawafar &bull; توافر
+                    </span>
+                    <h1 class="h3 fw-bold mb-1">
+                        @(Model.IsAlreadyConfirmed ? "Account Ready to Sign In" : "Confirm Your Email Address")
+                    </h1>
+                    <p class="mb-0 opacity-90 small">
+                        @(Model.IsAlreadyConfirmed
+                            ? "Your email verification is already complete."
+                            : "One quick step before you can sign in to your Tawafar account.")
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="tawafar-card p-4 p-md-5">
+            @if (Model.IsAlreadyConfirmed)
+            {
+                <div class="text-center py-2">
+                    <div class="tawafar-brand-mark d-inline-flex align-items-center justify-content-center mb-3" style="width:56px;height:56px;border-radius:16px;font-size:1.6rem;">
+                        <i class="bi bi-patch-check-fill"></i>
+                    </div>
+                    <h2 class="h4 fw-bold text-body mb-2">Email Already Confirmed</h2>
+                    <p class="text-muted mb-4">
+                        The account for <strong class="text-body">@Model.Email</strong> has already been verified.
+                        You can sign in now.
+                    </p>
+                    <div class="d-flex flex-wrap justify-content-center gap-2">
+                        <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl" class="btn btn-teal btn-lg rounded-pill px-4 fw-semibold">
+                            <i class="bi bi-box-arrow-in-right me-2"></i>Sign In to Tawafar
+                        </a>
+                        <a asp-area="" asp-controller="Home" asp-action="Index" class="btn btn-outline-teal btn-lg rounded-pill px-4 fw-semibold">
+                            <i class="bi bi-search me-2"></i>Browse Medicines
+                        </a>
+                    </div>
+                </div>
+            }
+            else if (Model.DisplayConfirmAccountLink && !string.IsNullOrWhiteSpace(Model.EmailConfirmationUrl))
+            {
+                <div class="d-flex align-items-start gap-3 mb-4">
+                    <span class="tawafar-brand-mark d-inline-flex align-items-center justify-content-center flex-shrink-0" style="width:46px;height:46px;border-radius:14px;font-size:1.35rem;">
+                        <i class="bi bi-shield-check"></i>
+                    </span>
+                    <div>
+                        <h2 class="h5 fw-bold text-body mb-1">Account Created for @Model.Email</h2>
+                        <p class="text-muted small mb-0">
+                            Email confirmation is required before signing in to Tawafar.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="alert tawafar-callout-teal rounded-4 p-4 mb-4" role="alert">
+                    <div class="d-flex align-items-center gap-2 fw-bold text-teal mb-2">
+                        <i class="bi bi-terminal-fill fs-5"></i>
+                        <span>Development / Demo Mode Notice (SMTP Not Configured)</span>
+                    </div>
+                    <p class="small mb-3">
+                        Outgoing SMTP is not configured in this environment, so no external email was sent
+                        (the confirmation link has also been logged to the application console). Use the
+                        one-click button below to confirm your email address immediately:
+                    </p>
+                    <div class="d-grid d-sm-flex align-items-center gap-2 mb-3">
+                        <a id="confirm-link" href="@Model.EmailConfirmationUrl" class="btn btn-teal btn-lg rounded-pill px-4 fw-semibold">
+                            <i class="bi bi-check-circle-fill me-2"></i>Confirm Email Account
+                        </a>
+                    </div>
+                    <div class="small text-muted">
+                        <span class="fw-semibold d-block mb-1">Direct confirmation URL:</span>
+                        <code class="d-block bg-body-tertiary border rounded-3 p-2 text-teal text-break">@Model.EmailConfirmationUrl</code>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-3 border-top small">
+                    <a asp-page="./ResendEmailConfirmation" asp-route-email="@Model.Email" class="text-teal fw-semibold text-decoration-none">
+                        <i class="bi bi-arrow-repeat me-1"></i>Resend confirmation link
+                    </a>
+                    <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl" class="text-muted fw-semibold text-decoration-none">
+                        Already confirmed? Sign in <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-2">
+                    <div class="tawafar-brand-mark d-inline-flex align-items-center justify-content-center mb-3" style="width:56px;height:56px;border-radius:16px;font-size:1.6rem;">
+                        <i class="bi bi-envelope-paper-fill"></i>
+                    </div>
+                    <h2 class="h4 fw-bold text-body mb-2">Check Your Inbox</h2>
+                    <p class="text-muted mb-3">
+                        We have sent a confirmation email to <strong class="text-body">@Model.Email</strong>.
+                    </p>
+                    <div class="alert bg-teal-subtle text-teal border-0 rounded-4 text-start small p-3 mb-4">
+                        <i class="bi bi-info-circle-fill me-2"></i>
+                        Please open the email and click the confirmation button to activate your account before signing in.
+                        If you do not see it within a few minutes, check your <strong>spam or junk folder</strong>.
+                    </div>
+                    <div class="d-flex flex-wrap justify-content-center gap-2">
+                        <a asp-page="./ResendEmailConfirmation" asp-route-email="@Model.Email" class="btn btn-teal rounded-pill px-4 fw-semibold">
+                            <i class="bi bi-arrow-repeat me-2"></i>Resend Confirmation Email
+                        </a>
+                        <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl" class="btn btn-outline-teal rounded-pill px-4 fw-semibold">
+                            <i class="bi bi-box-arrow-in-right me-2"></i>Go to Sign In
+                        </a>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

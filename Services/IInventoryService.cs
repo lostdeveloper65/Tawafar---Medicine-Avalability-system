@@ -1,9 +1,10 @@
 using Tawafar_v1.Models;
+using Tawafar_v1.ViewModels;
 
 namespace Tawafar_v1.Services;
 
 /// <summary>
-/// Manages pharmacy inventory status derivation, stock updates, and stock confirmations.
+/// Manages pharmacy inventory status derivation, stock updates, confirmations, and medicine requests.
 /// </summary>
 public interface IInventoryService
 {
@@ -22,4 +23,10 @@ public interface IInventoryService
         int? inventoryRecordId,
         string actorUserId,
         string actorEmail);
+
+    Task<ServiceResult<Medicine>> RequestMedicineAsync(
+        RequestMedicineInputViewModel input,
+        string actorUserId,
+        string actorEmail,
+        CancellationToken cancellationToken = default);
 }

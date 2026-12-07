@@ -33,7 +33,7 @@ else
     <div class="tawafar-card p-3 p-md-4">
         <div class="table-responsive">
             <table class="table align-middle mb-0">
-                <thead class="table-light">
+                <thead class="tawafar-table-head">
                     <tr>
                         <th>#</th>
                         <th>Pharmacy</th>
@@ -69,7 +69,7 @@ else
                                 <div class="small text-teal" dir="rtl" lang="ar">@item.MedicineNameAr</div>
                             </td>
                             <td class="text-center">
-                                <span class="badge rounded-pill @(item.Level >= 2 ? "bg-danger-subtle text-danger" : "bg-warning-subtle text-dark")">
+                                <span class="badge rounded-pill @(item.Level >= 2 ? "bg-danger-subtle text-danger-emphasis" : "bg-warning-subtle text-warning-emphasis")">
                                     Level @item.Level
                                 </span>
                             </td>
@@ -84,7 +84,7 @@ else
                                 }
                                 else if (item.InventoryStatus.HasValue)
                                 {
-                                    <span class="badge bg-light text-dark border">@item.InventoryStatus.Value.ToDisplayName()</span>
+                                    <span class="badge bg-body-tertiary text-body border">@item.InventoryStatus.Value.ToDisplayName()</span>
                                 }
                                 else
                                 {
@@ -166,7 +166,7 @@ else
                     </div>
                 </div>
                 <div class="modal-footer border-top">
-                    <button type="button" class="btn btn-light rounded-pill px-3" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn tawafar-btn-subtle rounded-pill px-3" data-bs-dismiss="modal">Cancel</button>
                     <button type="submit" class="btn btn-teal rounded-pill px-4 fw-semibold" id="modalIncidentSubmitBtn">
                         Save
                     </button>

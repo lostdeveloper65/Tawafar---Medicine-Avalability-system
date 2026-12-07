@@ -5,7 +5,7 @@
         VerificationStatus.Verified => "bg-success",
         VerificationStatus.PendingReview => "bg-warning text-dark",
         VerificationStatus.Rejected => "bg-danger",
-        VerificationStatus.Suspended => "bg-dark",
+        VerificationStatus.Suspended => "tawafar-badge-muted",
         _ => "bg-secondary"
     };
 
@@ -38,7 +38,7 @@
         @if (Model.OwnedPharmacies.Count > 1)
         {
             <form asp-controller="Pharmacy" asp-action="@currentAction" method="get" class="d-flex align-items-center gap-2">
-                <label for="pharmacySwitcher" class="small fw-semibold text-secondary text-nowrap">Switch Pharmacy:</label>
+                <label for="pharmacySwitcher" class="small fw-semibold text-body-secondary text-nowrap">Switch Pharmacy:</label>
                 <select id="pharmacySwitcher"
                         name="pharmacyId"
                         class="form-select form-select-sm"
@@ -56,7 +56,7 @@
 
     <ul class="nav nav-pills gap-2 mt-4 pt-3 border-top">
         <li class="nav-item">
-            <a class="nav-link rounded-pill @(Model.ActiveTab == "Overview" ? "btn-teal text-white" : "text-secondary bg-light")"
+            <a class="nav-link rounded-pill @(Model.ActiveTab == "Overview" ? "btn-teal active" : "tawafar-nav-pill")"
                asp-controller="Pharmacy"
                asp-action="Index"
                asp-route-pharmacyId="@Model.PharmacyId">
@@ -64,12 +64,12 @@
             </a>
         </li>
         <li class="nav-item">
-            <a class="nav-link rounded-pill @(Model.ActiveTab == "Inventory" ? "btn-teal text-white" : "text-secondary bg-light")"
+            <a class="nav-link rounded-pill @(Model.ActiveTab == "Inventory" ? "btn-teal active" : "tawafar-nav-pill")"
                asp-controller="Pharmacy"
                asp-action="Inventory"
                asp-route-pharmacyId="@Model.PharmacyId">
                 <i class="bi bi-box-seam me-1"></i>Inventory Management
-                <span class="badge rounded-pill @(Model.ActiveTab == "Inventory" ? "bg-white text-teal" : "bg-secondary") ms-1">
+                <span class="badge rounded-pill @(Model.ActiveTab == "Inventory" ? "tawafar-pill-count" : "bg-secondary") ms-1">
                     @Model.TotalInventoryCount
                 </span>
                 @if (Model.StaleOrUnderReviewCount > 0)
@@ -81,7 +81,7 @@
             </a>
         </li>
         <li class="nav-item">
-            <a class="nav-link rounded-pill @(Model.ActiveTab == "Reservations" ? "btn-teal text-white" : "text-secondary bg-light")"
+            <a class="nav-link rounded-pill @(Model.ActiveTab == "Reservations" ? "btn-teal active" : "tawafar-nav-pill")"
                asp-controller="Pharmacy"
                asp-action="Reservations"
                asp-route-pharmacyId="@Model.PharmacyId">
@@ -94,7 +94,7 @@
                 }
                 else if (Model.ActiveReservationsCount > 0)
                 {
-                    <span class="badge rounded-pill @(Model.ActiveTab == "Reservations" ? "bg-white text-teal" : "bg-secondary") ms-1">
+                    <span class="badge rounded-pill @(Model.ActiveTab == "Reservations" ? "tawafar-pill-count" : "bg-secondary") ms-1">
                         @Model.ActiveReservationsCount
                     </span>
                 }

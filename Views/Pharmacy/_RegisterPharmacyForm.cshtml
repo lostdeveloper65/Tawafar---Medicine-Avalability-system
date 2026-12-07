@@ -1,0 +1,150 @@
+@model RegisterPharmacyInputViewModel
+
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-9 col-xl-8">
+        <div class="tawafar-hero p-4 mb-4">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+                <div>
+                    <span class="badge rounded-pill tawafar-hero-badge fw-semibold mb-2 px-3 py-2">
+                        <i class="bi bi-hospital me-1"></i>Pharmacy Onboarding
+                    </span>
+                    <h1 class="h3 fw-bold mb-1">Register Your Pharmacy for Verification</h1>
+                    <p class="mb-0 opacity-90 small">
+                        Submit your pharmacy profile once. An administrator will verify your license so patients can discover your stock on Tawafar.
+                    </p>
+                </div>
+                <div class="bg-white bg-opacity-10 border border-white border-opacity-10 rounded-4 px-3 py-2 text-start small">
+                    <div class="opacity-75 text-uppercase fw-semibold">Starting Trust Score</div>
+                    <div class="fs-5 fw-bold">65.0% Neutral</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tawafar-card p-4 p-md-5">
+            <form asp-controller="Pharmacy" asp-action="RegisterPharmacy" method="post" asp-antiforgery="true" novalidate>
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger border-0 shadow-sm small mb-4" role="alert"></div>
+
+                <div class="row g-3">
+                    <div class="col-12 col-md-7">
+                        <label asp-for="Name" class="form-label fw-semibold"></label>
+                        <div class="input-group">
+                            <span class="input-group-text tawafar-input-addon text-teal"><i class="bi bi-building"></i></span>
+                            <input asp-for="Name"
+                                   class="form-control"
+                                   placeholder="e.g., El-Noor Care Pharmacy"
+                                   autocomplete="organization" />
+                        </div>
+                        <span asp-validation-for="Name" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12 col-md-5">
+                        <label asp-for="LicenseNumber" class="form-label fw-semibold"></label>
+                        <div class="input-group">
+                            <span class="input-group-text tawafar-input-addon text-teal"><i class="bi bi-upc-scan"></i></span>
+                            <input asp-for="LicenseNumber"
+                                   class="form-control"
+                                   placeholder="e.g., EGY-CAI-3050" />
+                        </div>
+                        <span asp-validation-for="LicenseNumber" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label asp-for="City" class="form-label fw-semibold"></label>
+                        <div class="input-group">
+                            <span class="input-group-text tawafar-input-addon text-teal"><i class="bi bi-geo-alt"></i></span>
+                            <input asp-for="City"
+                                   class="form-control"
+                                   list="egyptCitySuggestions"
+                                   placeholder="e.g., Nasr City, Maadi, Cairo, Banha" />
+                        </div>
+                        <datalist id="egyptCitySuggestions">
+                            <option value="Nasr City"></option>
+                            <option value="Maadi"></option>
+                            <option value="Heliopolis"></option>
+                            <option value="New Cairo"></option>
+                            <option value="Cairo"></option>
+                            <option value="Shubra El-Kheima"></option>
+                            <option value="Banha"></option>
+                            <option value="Qalyub"></option>
+                            <option value="Qaha"></option>
+                            <option value="Giza"></option>
+                            <option value="Alexandria"></option>
+                            <option value="Mansoura"></option>
+                            <option value="Tanta"></option>
+                        </datalist>
+                        <span asp-validation-for="City" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label asp-for="Phone" class="form-label fw-semibold"></label>
+                        <div class="input-group">
+                            <span class="input-group-text tawafar-input-addon text-teal"><i class="bi bi-telephone"></i></span>
+                            <input asp-for="Phone"
+                                   type="tel"
+                                   class="form-control"
+                                   placeholder="e.g., 01012345678 or 0222741100"
+                                   autocomplete="tel" />
+                        </div>
+                        <span asp-validation-for="Phone" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="Address" class="form-label fw-semibold"></label>
+                        <div class="input-group">
+                            <span class="input-group-text tawafar-input-addon text-teal"><i class="bi bi-signpost-2"></i></span>
+                            <input asp-for="Address"
+                                   class="form-control"
+                                   placeholder="Street name, building number, floor, or nearby landmark"
+                                   autocomplete="street-address" />
+                        </div>
+                        <span asp-validation-for="Address" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12 pt-2">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                            <span class="fw-semibold small text-uppercase text-muted">
+                                <i class="bi bi-clock me-1 text-teal"></i>Opening &amp; Closing Hours (Egypt Time)
+                            </span>
+                            <button type="button" class="btn btn-outline-teal btn-sm rounded-pill px-3" id="setOpen24HoursBtn">
+                                <i class="bi bi-24-circle me-1"></i>Set 24/7 Hours
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-sm-6">
+                        <label asp-for="OpeningTime" class="form-label fw-semibold"></label>
+                        <input asp-for="OpeningTime"
+                               type="time"
+                               class="form-control"
+                               value="@Model.OpeningTime.ToString(@"hh\:mm")" />
+                        <span asp-validation-for="OpeningTime" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12 col-sm-6">
+                        <label asp-for="ClosingTime" class="form-label fw-semibold"></label>
+                        <input asp-for="ClosingTime"
+                               type="time"
+                               class="form-control"
+                               value="@Model.ClosingTime.ToString(@"hh\:mm")" />
+                        <span asp-validation-for="ClosingTime" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="alert bg-teal-subtle text-teal border-0 d-flex align-items-start gap-2 small mt-4 mb-4">
+                    <i class="bi bi-shield-check fs-5 mt-1"></i>
+                    <div>
+                        <strong>What happens next?</strong> Your pharmacy will be created with
+                        <strong>Pending Review</strong> status and an initial <strong>65.0%</strong> reliability baseline,
+                        and will immediately appear in the Admin Verification Queue for approval.
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap justify-content-end gap-2">
+                    <button type="submit" class="btn btn-teal rounded-pill px-4 py-2 fw-semibold">
+                        <i class="bi bi-send-check me-2"></i>Submit Pharmacy for Verification
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

@@ -47,6 +47,16 @@ public interface IAdminService
         string actorUserId,
         string actorEmail);
 
+    Task<ServiceResult<Medicine>> ReviewAndApproveMedicineAsync(
+        ReviewAndApproveMedicineInputViewModel input,
+        string actorUserId,
+        string actorEmail);
+
+    Task<ServiceResult<Medicine>> UpdateMedicineRegulatoryClassAsync(
+        UpdateMedicineRegulatoryClassInputViewModel input,
+        string actorUserId,
+        string actorEmail);
+
     Task<AdminAuditLogsViewModel> GetAuditLogsAsync(
         int page = 1,
         int pageSize = 25,

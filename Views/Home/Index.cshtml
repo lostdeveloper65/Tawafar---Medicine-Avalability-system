@@ -64,7 +64,7 @@
 <section class="tawafar-hero p-4 p-md-5 mb-4">
     <div class="row align-items-center g-4">
         <div class="col-lg-8">
-            <span class="badge rounded-pill bg-white text-teal fw-semibold mb-2 px-3 py-2">
+            <span class="badge rounded-pill tawafar-hero-badge fw-semibold mb-2 px-3 py-2">
                 <i class="bi bi-shield-check me-1"></i>Verified Pharmacy Network • Cairo &amp; Qalyubia
             </span>
             <h1 class="display-6 fw-bold mb-2">Find Available Medicines Near You</h1>
@@ -73,7 +73,7 @@
             </p>
         </div>
         <div class="col-lg-4 text-lg-end">
-            <div class="bg-white bg-opacity-10 rounded-4 p-3 d-inline-block text-start">
+            <div class="bg-white bg-opacity-10 border border-white border-opacity-10 rounded-4 p-3 d-inline-block text-start">
                 <div class="small text-uppercase fw-semibold opacity-75">Active Search Area</div>
                 <div class="fs-5 fw-bold">
                     <i class="bi bi-geo-alt-fill me-1"></i>@Model.ActiveLocationLabel
@@ -90,9 +90,9 @@
 
         <div class="row g-3 align-items-end">
             <div class="col-12 col-lg-4">
-                <label for="queryInput" class="form-label small fw-semibold text-secondary">Medicine Name or Ingredient</label>
+                <label for="queryInput" class="form-label small fw-semibold text-body-secondary">Medicine Name or Ingredient</label>
                 <div class="input-group">
-                    <span class="input-group-text bg-white border-end-0 text-teal">
+                    <span class="input-group-text tawafar-input-addon border-end-0 text-teal">
                         <i class="bi bi-search"></i>
                     </span>
                     <input type="text"
@@ -105,7 +105,7 @@
             </div>
 
             <div class="col-12 col-sm-6 col-lg-3">
-                <label for="categorySelect" class="form-label small fw-semibold text-secondary">Category</label>
+                <label for="categorySelect" class="form-label small fw-semibold text-body-secondary">Category</label>
                 <select class="form-select" id="categorySelect" name="categoryId">
                     <option value="">All Categories</option>
                     @foreach (var category in Model.Categories)
@@ -118,7 +118,7 @@
             </div>
 
             <div class="col-12 col-sm-6 col-lg-3">
-                <label for="areaSelect" class="form-label small fw-semibold text-secondary">Your Area</label>
+                <label for="areaSelect" class="form-label small fw-semibold text-body-secondary">Your Area</label>
                 <div class="input-group">
                     <select class="form-select" id="areaSelect" name="area">
                         @if (Model.UsingDeviceLocation)
@@ -166,7 +166,7 @@
                 <span id="locationFeedback" class="small text-muted d-none"></span>
                 @if (!string.IsNullOrWhiteSpace(Model.Query) || Model.CategoryId.HasValue || Model.ShowOutOfStock || Model.UsingDeviceLocation)
                 {
-                    <a asp-controller="Home" asp-action="Index" class="btn btn-link btn-sm text-decoration-none text-secondary p-0">
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-link btn-sm text-decoration-none text-body-secondary p-0">
                         <i class="bi bi-arrow-counterclockwise me-1"></i>Reset filters
                     </a>
                 }
@@ -219,7 +219,7 @@ else
     <div id="mapViewSection" class="d-none mb-4">
         <div class="tawafar-card p-3">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-                <div class="small fw-semibold text-secondary">
+                <div class="small fw-semibold text-body-secondary">
                     <i class="bi bi-geo-alt-fill text-teal me-1"></i>
                     Interactive Availability Map &mdash; Centered on @Model.ActiveLocationLabel
                 </div>
@@ -286,7 +286,7 @@ else
                             <h3 class="h5 fw-bold mb-1">@item.MedicineNameEn</h3>
                             <div class="text-teal fw-semibold mb-1" dir="rtl" lang="ar">@item.MedicineNameAr</div>
                             <div class="small text-muted">
-                                <span class="fw-medium text-dark">@item.GenericName</span>
+                                <span class="fw-medium text-body">@item.GenericName</span>
                                 &bull; @item.Strength
                                 &bull; @item.DosageForm (@item.PackageSize)
                             </div>
@@ -308,15 +308,15 @@ else
 
                         @if (item.EffectiveStatus == AvailabilityStatus.Unknown && !string.IsNullOrWhiteSpace(item.UnknownReason))
                         {
-                            <span class="small text-secondary fst-italic w-100">
+                            <span class="small text-body-secondary fst-italic w-100">
                                 <i class="bi bi-info-circle me-1"></i>@item.UnknownReason
                             </span>
                         }
                     </div>
 
-                    <div class="bg-light rounded-3 p-3 mb-3">
+                    <div class="bg-body-tertiary border rounded-3 p-3 mb-3">
                         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
-                            <div class="fw-semibold text-dark">
+                            <div class="fw-semibold text-body">
                                 <i class="bi bi-hospital text-teal me-1"></i>@item.PharmacyName
                             </div>
                             @if (item.IsOpenNow)
@@ -339,7 +339,7 @@ else
                             </span>
                         </div>
                         <div class="d-flex flex-wrap align-items-center gap-2 pt-2 border-top">
-                            <span class="badge bg-white text-dark border rounded-pill">
+                            <span class="badge tawafar-stat-badge border rounded-pill">
                                 <i class="bi bi-geo-alt text-teal me-1"></i>@item.DistanceKm.ToString("0.0") km
                             </span>
 
@@ -353,7 +353,7 @@ else
                             }
                             else
                             {
-                                <span class="badge bg-white text-dark border rounded-pill">
+                                <span class="badge tawafar-stat-badge border rounded-pill">
                                     <i class="bi bi-award text-teal me-1"></i>Reliability @item.ReliabilityScore.ToString("0.#")%
                                 </span>
                             }
@@ -502,7 +502,7 @@ else
                             </select>
                         </div>
 
-                        <div class="alert alert-light border small text-secondary mb-0">
+                        <div class="alert bg-body-tertiary border small text-body-secondary mb-0">
                             <ul class="mb-0 ps-3">
                                 <li>Maximum 3 units per reservation and 2 active reservations per account.</li>
                                 <li>The pharmacy has 10 minutes to confirm; upon confirmation you receive a 4-digit pickup code valid for 2 hours.</li>
@@ -511,7 +511,7 @@ else
                     }
                 </div>
                 <div class="modal-footer border-top-0 pt-0">
-                    <button type="button" class="btn btn-light rounded-pill px-3" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn tawafar-btn-subtle rounded-pill px-3" data-bs-dismiss="modal">Close</button>
                     @if (isAuthenticated)
                     {
                         <button type="submit" class="btn btn-teal rounded-pill px-4">
@@ -534,7 +534,7 @@ else
     <script>
         (() => {
             document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach((el) => {
-                new bootstrap.Tooltip(el);
+                bootstrap.Tooltip.getOrCreateInstance(el);
             });
 
             const areaSelect = document.getElementById('areaSelect');
@@ -620,6 +620,11 @@ else
             }
 
             let leafletMap = null;
+            let activeTileLayer = null;
+            let centerMarker = null;
+            const pharmacyMarkers = [];
+
+            const isDarkTheme = () => document.documentElement.getAttribute('data-bs-theme') === 'dark';
 
             const escapeHtml = (value) => String(value ?? '')
                 .replace(/&/g, '&amp;')
@@ -637,6 +642,65 @@ else
                 }
             };
 
+            const applyMapTheme = () => {
+                if (!leafletMap || typeof L === 'undefined') {
+                    return;
+                }
+
+                const dark = isDarkTheme();
+                if (activeTileLayer) {
+                    leafletMap.removeLayer(activeTileLayer);
+                    activeTileLayer = null;
+                }
+                mapContainer.classList.remove('tawafar-map-tile-fallback');
+
+                if (dark) {
+                    let darkTileLoaded = false;
+                    let darkTileErrors = 0;
+
+                    const darkLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+                        subdomains: 'abcd',
+                        maxZoom: 20,
+                        attribution: '&copy; OpenStreetMap contributors &copy; CARTO'
+                    });
+
+                    darkLayer.on('tileload', () => {
+                        darkTileLoaded = true;
+                    });
+                    darkLayer.on('tileerror', () => {
+                        darkTileErrors += 1;
+                        if (!darkTileLoaded && darkTileErrors >= 3 && activeTileLayer === darkLayer && isDarkTheme()) {
+                            leafletMap.removeLayer(darkLayer);
+                            mapContainer.classList.add('tawafar-map-tile-fallback');
+                            activeTileLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                                maxZoom: 19,
+                                attribution: '&copy; OpenStreetMap contributors'
+                            }).addTo(leafletMap);
+                        }
+                    });
+
+                    activeTileLayer = darkLayer.addTo(leafletMap);
+                } else {
+                    activeTileLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                        maxZoom: 19,
+                        attribution: '&copy; OpenStreetMap contributors'
+                    }).addTo(leafletMap);
+                }
+
+                if (centerMarker) {
+                    centerMarker.setStyle({
+                        color: dark ? '#5eead4' : '#0f766e',
+                        fillColor: dark ? '#14b8a6' : '#0d9488'
+                    });
+                }
+
+                pharmacyMarkers.forEach((marker) => {
+                    marker.setStyle({
+                        color: dark ? '#e2e8f0' : '#ffffff'
+                    });
+                });
+            };
+
             const initMapOnce = () => {
                 if (leafletMap || typeof L === 'undefined') {
                     return;
@@ -646,19 +710,15 @@ else
                 const centerLat = payload.centerLat || 30.0561;
                 const centerLng = payload.centerLng || 31.3301;
                 const items = Array.isArray(payload.items) ? payload.items : [];
+                const dark = isDarkTheme();
 
                 leafletMap = L.map(mapContainer).setView([centerLat, centerLng], 12);
 
-                L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                    maxZoom: 19,
-                    attribution: '&copy; OpenStreetMap contributors'
-                }).addTo(leafletMap);
-
-                L.circleMarker([centerLat, centerLng], {
+                centerMarker = L.circleMarker([centerLat, centerLng], {
                     radius: 7,
-                    color: '#0f766e',
+                    color: dark ? '#5eead4' : '#0f766e',
                     weight: 2,
-                    fillColor: '#0d9488',
+                    fillColor: dark ? '#14b8a6' : '#0d9488',
                     fillOpacity: 0.9
                 }).addTo(leafletMap).bindPopup(`<strong>Search Center</strong><br>${escapeHtml(payload.areaLabel)}`);
 
@@ -718,7 +778,7 @@ else
                     const popupHtml = `
                         <div style="min-width: 225px;">
                             <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
-                                <div class="fw-bold text-dark">${escapeHtml(item.pharmacyName)}</div>
+                                <div class="fw-bold text-body">${escapeHtml(item.pharmacyName)}</div>
                                 ${openBadge}
                             </div>
                             <div class="fw-semibold text-teal mb-2">
@@ -728,21 +788,26 @@ else
                                 <span class="badge ${escapeHtml(item.statusBadgeClass)} rounded-pill">${escapeHtml(item.statusLabel)}</span>
                                 <span class="small text-muted">${escapeHtml(item.freshnessText)}</span>
                             </div>
-                            <div class="small text-secondary mb-1">
+                            <div class="small text-body-secondary mb-1">
                                 <i class="bi bi-geo-alt me-1"></i>${Number(item.distanceKm).toFixed(1)} km &bull;
                                 <i class="bi bi-award ms-1 me-1"></i>Reliability ${escapeHtml(reliabilityText)}
                             </div>
                             ${reserveControl}
                         </div>`;
 
-                    L.circleMarker([lat, lng], {
+                    const marker = L.circleMarker([lat, lng], {
                         radius: 9,
-                        color: '#ffffff',
+                        color: dark ? '#e2e8f0' : '#ffffff',
                         weight: 2,
                         fillColor: color,
                         fillOpacity: 0.92
                     }).addTo(leafletMap).bindPopup(popupHtml);
+
+                    pharmacyMarkers.push(marker);
                 });
+
+                applyMapTheme();
+                window.addEventListener('tawafar:themechange', applyMapTheme);
 
                 if (boundsPoints.length > 1) {
                     leafletMap.fitBounds(boundsPoints, { padding: [36, 36], maxZoom: 14 });

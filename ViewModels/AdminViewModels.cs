@@ -10,6 +10,7 @@ public sealed class AdminHeaderViewModel
     public int OpenOrEscalatedIncidentsCount { get; init; }
     public int ActiveReservationsCount { get; init; }
     public int LowReliabilityVerifiedPharmaciesCount { get; init; }
+    public int PendingMedicinesCount { get; init; }
 }
 
 public sealed class AdminNeedsReviewPharmacyViewModel
@@ -129,9 +130,13 @@ public sealed class AdminMedicineItemViewModel
     public string Strength { get; init; } = string.Empty;
     public string DosageForm { get; init; } = string.Empty;
     public string PackageSize { get; init; } = string.Empty;
+    public int CategoryId { get; init; }
     public string CategoryNameEn { get; init; } = string.Empty;
     public PrescriptionType PrescriptionType { get; init; }
     public bool IsActive { get; init; }
+    public bool IsPharmacyRequested { get; init; }
+    public string? RequestedBySummary { get; init; }
+    public string? PharmacySuggestedClass { get; init; }
     public int StockedPharmaciesCount { get; init; }
     public int ReservationCount { get; init; }
 }
@@ -177,11 +182,54 @@ public sealed class AddMedicineInputViewModel
     public PrescriptionType PrescriptionType { get; set; } = PrescriptionType.OTC;
 }
 
+public sealed class ReviewAndApproveMedicineInputViewModel
+{
+    [Required]
+    [Range(1, int.MaxValue)]
+    public int MedicineId { get; set; }
+
+    [Required(ErrorMessage = "Arabic name is required before approving.")]
+    [StringLength(200)]
+    public string NameAr { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Category is required.")]
+    [Range(1, int.MaxValue, ErrorMessage = "Please select a category.")]
+    public int CategoryId { get; set; }
+
+    [Required]
+    public PrescriptionType PrescriptionType { get; set; } = PrescriptionType.PrescriptionOnly;
+
+    [StringLength(300)]
+    public string? ReviewNote { get; set; }
+
+    public string? SearchTerm { get; set; }
+    public bool? ActiveFilter { get; set; }
+}
+
+public sealed class UpdateMedicineRegulatoryClassInputViewModel
+{
+    [Required]
+    [Range(1, int.MaxValue)]
+    public int MedicineId { get; set; }
+
+    [Required]
+    public PrescriptionType PrescriptionType { get; set; } = PrescriptionType.PrescriptionOnly;
+
+    [StringLength(300)]
+    public string? Reason { get; set; }
+
+    public string? SearchTerm { get; set; }
+    public bool? ActiveFilter { get; set; }
+}
+
 public sealed class AdminMedicinesViewModel
 {
     public AdminHeaderViewModel Header { get; init; } = new();
     public string? SearchTerm { get; init; }
     public bool? ActiveFilter { get; init; }
+    public int TotalCount { get; init; }
+    public int PendingCount { get; init; }
+    public int ActiveCount { get; init; }
     public IReadOnlyList<AdminMedicineItemViewModel> Medicines { get; init; } = [];
     public IReadOnlyList<AdminCategoryOptionViewModel> Categories { get; init; } = [];
     public AddMedicineInputViewModel NewMedicine { get; init; } = new();

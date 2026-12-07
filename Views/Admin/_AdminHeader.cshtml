@@ -11,12 +11,12 @@
             </p>
         </div>
         <div class="d-flex flex-wrap gap-2 small">
-            <span class="badge rounded-pill bg-light text-dark border px-3 py-2">
+            <span class="badge rounded-pill bg-body-tertiary text-body border px-3 py-2">
                 Active Reservations: <strong>@Model.ActiveReservationsCount</strong>
             </span>
             @if (Model.LowReliabilityVerifiedPharmaciesCount > 0)
             {
-                <span class="badge rounded-pill bg-danger-subtle text-danger border border-danger-subtle px-3 py-2">
+                <span class="badge rounded-pill bg-danger-subtle text-danger-emphasis border border-danger-subtle px-3 py-2">
                     Low Reliability (&lt;60%): <strong>@Model.LowReliabilityVerifiedPharmaciesCount</strong>
                 </span>
             }
@@ -25,14 +25,14 @@
 
     <ul class="nav nav-pills gap-2 mt-4 pt-3 border-top">
         <li class="nav-item">
-            <a class="nav-link rounded-pill @(Model.ActiveTab == "Overview" ? "btn-teal text-white" : "text-secondary bg-light")"
+            <a class="nav-link rounded-pill @(Model.ActiveTab == "Overview" ? "btn-teal active" : "tawafar-nav-pill")"
                asp-controller="Admin"
                asp-action="Index">
                 <i class="bi bi-grid-1x2 me-1"></i>Overview
             </a>
         </li>
         <li class="nav-item">
-            <a class="nav-link rounded-pill @(Model.ActiveTab == "Pharmacies" ? "btn-teal text-white" : "text-secondary bg-light")"
+            <a class="nav-link rounded-pill @(Model.ActiveTab == "Pharmacies" ? "btn-teal active" : "tawafar-nav-pill")"
                asp-controller="Admin"
                asp-action="Pharmacies">
                 <i class="bi bi-hospital me-1"></i>Pharmacy Verification Queue
@@ -43,7 +43,7 @@
             </a>
         </li>
         <li class="nav-item">
-            <a class="nav-link rounded-pill @(Model.ActiveTab == "Incidents" ? "btn-teal text-white" : "text-secondary bg-light")"
+            <a class="nav-link rounded-pill @(Model.ActiveTab == "Incidents" ? "btn-teal active" : "tawafar-nav-pill")"
                asp-controller="Admin"
                asp-action="Incidents">
                 <i class="bi bi-exclamation-octagon me-1"></i>Inconsistency Incidents
@@ -54,14 +54,18 @@
             </a>
         </li>
         <li class="nav-item">
-            <a class="nav-link rounded-pill @(Model.ActiveTab == "Medicines" ? "btn-teal text-white" : "text-secondary bg-light")"
+            <a class="nav-link rounded-pill @(Model.ActiveTab == "Medicines" ? "btn-teal active" : "tawafar-nav-pill")"
                asp-controller="Admin"
                asp-action="Medicines">
                 <i class="bi bi-capsule me-1"></i>Medicine Catalog
+                @if (Model.PendingMedicinesCount > 0)
+                {
+                    <span class="badge rounded-pill bg-warning-subtle text-warning-emphasis border border-warning-subtle ms-1" title="Pending regulatory review">@Model.PendingMedicinesCount</span>
+                }
             </a>
         </li>
         <li class="nav-item">
-            <a class="nav-link rounded-pill @(Model.ActiveTab == "AuditLogs" ? "btn-teal text-white" : "text-secondary bg-light")"
+            <a class="nav-link rounded-pill @(Model.ActiveTab == "AuditLogs" ? "btn-teal active" : "tawafar-nav-pill")"
                asp-controller="Admin"
                asp-action="AuditLogs">
                 <i class="bi bi-journal-text me-1"></i>Audit Log Viewer

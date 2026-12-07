@@ -11,11 +11,37 @@ namespace Tawafar_v1.Services;
 public sealed class PharmacyDashboardService(
     ApplicationDbContext context,
     IRankingService rankingService,
-    ITrustService trustService) : IPharmacyDashboardService
+    ITrustService trustService,
+    IAuditService auditService) : IPharmacyDashboardService
 {
+    private static readonly IReadOnlyDictionary<string, (string Governorate, string District, double Lat, double Lng)> KnownEgyptLocations =
+        new Dictionary<string, (string, string, double, double)>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["nasr city"] = ("Cairo", "Nasr City", 30.0561, 31.3301),
+            ["maadi"] = ("Cairo", "Maadi", 29.9602, 31.2569),
+            ["heliopolis"] = ("Cairo", "Heliopolis", 30.0875, 31.3292),
+            ["new cairo"] = ("Cairo", "New Cairo", 30.0074, 31.4913),
+            ["cairo"] = ("Cairo", "Cairo", 30.0444, 31.2357),
+            ["shubra el-kheima"] = ("Qalyubia", "Shubra El-Kheima", 30.1286, 31.2422),
+            ["shubra"] = ("Qalyubia", "Shubra El-Kheima", 30.1286, 31.2422),
+            ["banha"] = ("Qalyubia", "Banha", 30.4660, 31.1848),
+            ["benha"] = ("Qalyubia", "Banha", 30.4660, 31.1848),
+            ["qalyub"] = ("Qalyubia", "Qalyub", 30.1792, 31.2063),
+            ["qaha"] = ("Qalyubia", "Qaha", 30.2833, 31.2000),
+            ["qalyubia"] = ("Qalyubia", "Qalyubia", 30.1792, 31.2063),
+            ["giza"] = ("Giza", "Giza", 30.0131, 31.2089),
+            ["dokki"] = ("Giza", "Dokki", 30.0385, 31.2116),
+            ["mohandessin"] = ("Giza", "Mohandessin", 30.0561, 31.2000),
+            ["6th of october"] = ("Giza", "6th of October", 29.9722, 30.9425),
+            ["alexandria"] = ("Alexandria", "Alexandria", 31.2001, 29.9187),
+            ["mansoura"] = ("Dakahlia", "Mansoura", 31.0409, 31.3785),
+            ["tanta"] = ("Gharbia", "Tanta", 30.7865, 31.0004)
+        };
+
     private readonly ApplicationDbContext _context = context;
     private readonly IRankingService _rankingService = rankingService;
     private readonly ITrustService _trustService = trustService;
+    private readonly IAuditService _auditService = auditService;
 
     public async Task<PharmacyScopeStatus> VerifyPharmacyOwnershipAsync(
         string ownerUserId,
@@ -109,9 +135,22 @@ public sealed class PharmacyDashboardService(
         var resolution = await ResolvePharmacyAsync(ownerUserId, pharmacyId, cancellationToken);
         if (resolution.Status == PharmacyScopeStatus.NoPharmacyOwned)
         {
+            var ownerPhone = await _context.Users
+                .AsNoTracking()
+                .Where(u => u.Id == ownerUserId)
+                .Select(u => u.PhoneNumber)
+                .FirstOrDefaultAsync(cancellationToken);
+
             return new PharmacyScopeResult<PharmacyOverviewViewModel>(
                 PharmacyScopeStatus.Success,
-                new PharmacyOverviewViewModel { HasPharmacy = false });
+                new PharmacyOverviewViewModel
+                {
+                    HasPharmacy = false,
+                    OnboardingForm = new RegisterPharmacyInputViewModel
+                    {
+                        Phone = ownerPhone ?? string.Empty
+                    }
+                });
         }
 
         if (resolution.Status != PharmacyScopeStatus.Success || resolution.Pharmacy is null)
@@ -319,10 +358,27 @@ public sealed class PharmacyDashboardService(
             .Select(m => new CatalogMedicineOptionViewModel
             {
                 Id = m.Id,
-                DisplayName = $"{m.NameEn} — {m.Strength} ({m.DosageForm}, {m.PackageSize})",
+                NameEn = m.NameEn,
                 NameAr = m.NameAr,
+                GenericName = m.GenericName,
+                Strength = m.Strength,
+                DosageForm = m.DosageForm,
+                PackageSize = m.PackageSize,
+                CategoryNameEn = m.Category.NameEn,
+                DisplayName = $"{m.NameEn} — {m.Strength} ({m.DosageForm}, {m.PackageSize})",
                 PrescriptionType = m.PrescriptionType,
                 AlreadyInInventory = stockedMedicineIds.Contains(m.Id)
+            })
+            .ToListAsync(cancellationToken);
+
+        var categories = await _context.Categories
+            .AsNoTracking()
+            .OrderBy(c => c.NameEn)
+            .Select(c => new PharmacyInventoryCategoryOptionViewModel
+            {
+                Id = c.Id,
+                NameEn = c.NameEn,
+                NameAr = c.NameAr
             })
             .ToListAsync(cancellationToken);
 
@@ -330,7 +386,8 @@ public sealed class PharmacyDashboardService(
         {
             Header = header,
             Items = items,
-            CatalogMedicines = catalogMedicines
+            CatalogMedicines = catalogMedicines,
+            Categories = categories
         };
 
         return new PharmacyScopeResult<PharmacyInventoryPageViewModel>(PharmacyScopeStatus.Success, viewModel);
@@ -519,4 +576,127 @@ public sealed class PharmacyDashboardService(
 
         return (PharmacyScopeStatus.Success, ownedPharmacies[0], selectorList);
     }
+
+    public async Task<ServiceResult<Pharmacy>> RegisterPharmacyAsync(
+        string ownerUserId,
+        string ownerEmail,
+        RegisterPharmacyInputViewModel input,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+
+        if (string.IsNullOrWhiteSpace(ownerUserId))
+        {
+            return ServiceResult<Pharmacy>.Failure("Authenticated pharmacy owner account is required.");
+        }
+
+        var name = input.Name.Trim();
+        var licenseNumber = input.LicenseNumber.Trim();
+        var city = input.City.Trim();
+        var address = input.Address.Trim();
+        var phone = input.Phone.Trim();
+
+        if (string.IsNullOrWhiteSpace(name)
+            || string.IsNullOrWhiteSpace(licenseNumber)
+            || string.IsNullOrWhiteSpace(city)
+            || string.IsNullOrWhiteSpace(address)
+            || string.IsNullOrWhiteSpace(phone))
+        {
+            return ServiceResult<Pharmacy>.Failure("Please complete all required pharmacy fields.");
+        }
+
+        if (input.OpeningTime < TimeSpan.Zero
+            || input.OpeningTime >= TimeSpan.FromDays(1)
+            || input.ClosingTime < TimeSpan.Zero
+            || input.ClosingTime >= TimeSpan.FromDays(1))
+        {
+            return ServiceResult<Pharmacy>.Failure("Please provide valid opening and closing hours.");
+        }
+
+        var (governorate, district, latitude, longitude) = ResolveEgyptLocation(city);
+
+        return await _context.ExecuteRetryableAsync(async ct =>
+        {
+            var licenseLower = licenseNumber.ToLowerInvariant();
+            var licenseExists = await _context.Pharmacies
+                .AsNoTracking()
+                .AnyAsync(p => p.LicenseNumber.ToLower() == licenseLower, ct);
+
+            if (licenseExists)
+            {
+                return ServiceResult<Pharmacy>.Failure(
+                    $"A pharmacy with license number '{licenseNumber}' is already registered.");
+            }
+
+            await using var transaction = await _context.Database.BeginTransactionAsync(ct);
+
+            var pharmacy = new Pharmacy
+            {
+                Name = name,
+                LicenseNumber = licenseNumber,
+                Address = address,
+                Governorate = governorate,
+                District = district,
+                Latitude = latitude,
+                Longitude = longitude,
+                Phone = phone,
+                OpeningTime = input.OpeningTime,
+                ClosingTime = input.ClosingTime,
+                VerificationStatus = VerificationStatus.PendingReview,
+                OwnerUserId = ownerUserId,
+                ReliabilityScore = 65.0,
+                InventoryAccuracyScore = 65.0,
+                ValidInteractionCount = 0,
+                CreatedAt = DateTime.UtcNow
+            };
+
+            _context.Pharmacies.Add(pharmacy);
+            await _context.SaveChangesAsync(ct);
+
+            await _auditService.LogAsync(
+                ownerUserId,
+                ownerEmail,
+                "PharmacySubmitted",
+                "Pharmacy",
+                pharmacy.Id.ToString(),
+                $"Pharmacy '{pharmacy.Name}' (License: {pharmacy.LicenseNumber}, {pharmacy.District}, {pharmacy.Governorate}) submitted for admin verification.");
+
+            await transaction.CommitAsync(ct);
+            return ServiceResult<Pharmacy>.Success(pharmacy);
+        }, cancellationToken);
+    }
+
+    private static (string Governorate, string District, double Latitude, double Longitude) ResolveEgyptLocation(string city)
+    {
+        var trimmed = city.Trim();
+        if (KnownEgyptLocations.TryGetValue(trimmed, out var matched))
+        {
+            return matched;
+        }
+
+        var parts = trimmed.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        if (parts.Length >= 2)
+        {
+            var districtPart = TruncateLocation(parts[0]);
+            var governoratePart = TruncateLocation(parts[1]);
+
+            if (KnownEgyptLocations.TryGetValue(districtPart, out var byDistrict))
+            {
+                return (governoratePart, districtPart, byDistrict.Lat, byDistrict.Lng);
+            }
+
+            if (KnownEgyptLocations.TryGetValue(governoratePart, out var byGovernorate))
+            {
+                return (governoratePart, districtPart, byGovernorate.Lat, byGovernorate.Lng);
+            }
+
+            return (governoratePart, districtPart, 30.0444, 31.2357);
+        }
+
+        var normalized = TruncateLocation(trimmed);
+        return (normalized, normalized, 30.0444, 31.2357);
+    }
+
+    private static string TruncateLocation(string value) =>
+        value.Length <= 100 ? value : value[..100];
 }

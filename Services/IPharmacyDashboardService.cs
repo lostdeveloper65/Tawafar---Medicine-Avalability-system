@@ -1,3 +1,4 @@
+using Tawafar_v1.Models;
 using Tawafar_v1.ViewModels;
 
 namespace Tawafar_v1.Services;
@@ -16,7 +17,7 @@ public sealed record PharmacyScopeResult<T>(
     string? ErrorMessage = null);
 
 /// <summary>
-/// Provides pharmacy-scoped dashboard analytics, inventory management views, reservation queues, and ownership checks.
+/// Provides pharmacy-scoped dashboard analytics, inventory management views, reservation queues, onboarding, and ownership checks.
 /// </summary>
 public interface IPharmacyDashboardService
 {
@@ -45,5 +46,11 @@ public interface IPharmacyDashboardService
     Task<PharmacyScopeResult<PharmacyReservationsPageViewModel>> GetReservationsAsync(
         string ownerUserId,
         int? pharmacyId,
+        CancellationToken cancellationToken = default);
+
+    Task<ServiceResult<Pharmacy>> RegisterPharmacyAsync(
+        string ownerUserId,
+        string ownerEmail,
+        RegisterPharmacyInputViewModel input,
         CancellationToken cancellationToken = default);
 }

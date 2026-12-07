@@ -392,6 +392,12 @@ public sealed class AdminService(
             })
             .ToListAsync(cancellationToken);
 
+        var statusCounts = await _context.Medicines
+            .AsNoTracking()
+            .GroupBy(m => m.IsActive)
+            .Select(g => new { IsActive = g.Key, Count = g.Count() })
+            .ToListAsync(cancellationToken);
+
         var query = _context.Medicines
             .AsNoTracking()
             .AsQueryable();
@@ -410,10 +416,70 @@ public sealed class AdminService(
             query = query.Where(m => m.IsActive == activeFilter.Value);
         }
 
-        var medicines = await query
-            .OrderByDescending(m => m.IsActive)
+        var rawMedicines = await query
+            .OrderBy(m => m.IsActive)
+            .ThenByDescending(m => m.IsActive ? 0 : m.Id)
             .ThenBy(m => m.NameEn)
-            .Select(m => new AdminMedicineItemViewModel
+            .Select(m => new
+            {
+                m.Id,
+                m.NameEn,
+                m.NameAr,
+                m.GenericName,
+                m.Strength,
+                m.DosageForm,
+                m.PackageSize,
+                m.CategoryId,
+                CategoryNameEn = m.Category.NameEn,
+                m.PrescriptionType,
+                m.IsActive,
+                StockedPharmaciesCount = m.InventoryRecords.Count,
+                ReservationCount = m.Reservations.Count
+            })
+            .ToListAsync(cancellationToken);
+
+        var inactiveIds = rawMedicines
+            .Where(m => !m.IsActive)
+            .Select(m => m.Id.ToString())
+            .ToList();
+
+        var requestLogsByMedicineId = new Dictionary<string, string>(StringComparer.Ordinal);
+        if (inactiveIds.Count > 0)
+        {
+            var requestLogs = await _context.AuditLogs
+                .AsNoTracking()
+                .Where(a => a.TargetEntity == "Medicine"
+                         && a.Action == "MedicineRequested"
+                         && inactiveIds.Contains(a.TargetId))
+                .OrderByDescending(a => a.CreatedAt)
+                .Select(a => new { a.TargetId, a.Details, a.ActorEmail })
+                .ToListAsync(cancellationToken);
+
+            foreach (var log in requestLogs)
+            {
+                if (!requestLogsByMedicineId.ContainsKey(log.TargetId))
+                {
+                    requestLogsByMedicineId[log.TargetId] = !string.IsNullOrWhiteSpace(log.Details)
+                        ? log.Details
+                        : (log.ActorEmail ?? string.Empty);
+                }
+            }
+        }
+
+        var medicines = rawMedicines.Select(m =>
+        {
+            string? suggestedClass = null;
+            string? requestedBy = null;
+            var isPharmacyRequested = !m.IsActive
+                && requestLogsByMedicineId.TryGetValue(m.Id.ToString(), out var logDetails)
+                && !string.IsNullOrWhiteSpace(logDetails);
+
+            if (isPharmacyRequested && requestLogsByMedicineId.TryGetValue(m.Id.ToString(), out var details))
+            {
+                (suggestedClass, requestedBy) = ParseMedicineRequestDetails(details);
+            }
+
+            return new AdminMedicineItemViewModel
             {
                 Id = m.Id,
                 NameEn = m.NameEn,
@@ -422,19 +488,29 @@ public sealed class AdminService(
                 Strength = m.Strength,
                 DosageForm = m.DosageForm,
                 PackageSize = m.PackageSize,
-                CategoryNameEn = m.Category.NameEn,
+                CategoryId = m.CategoryId,
+                CategoryNameEn = m.CategoryNameEn,
                 PrescriptionType = m.PrescriptionType,
                 IsActive = m.IsActive,
-                StockedPharmaciesCount = m.InventoryRecords.Count,
-                ReservationCount = m.Reservations.Count
-            })
-            .ToListAsync(cancellationToken);
+                IsPharmacyRequested = isPharmacyRequested,
+                RequestedBySummary = requestedBy,
+                PharmacySuggestedClass = suggestedClass,
+                StockedPharmaciesCount = m.StockedPharmaciesCount,
+                ReservationCount = m.ReservationCount
+            };
+        }).ToList();
+
+        var pendingCount = statusCounts.FirstOrDefault(x => !x.IsActive)?.Count ?? 0;
+        var activeCount = statusCounts.FirstOrDefault(x => x.IsActive)?.Count ?? 0;
 
         return new AdminMedicinesViewModel
         {
             Header = header,
             SearchTerm = searchTerm,
             ActiveFilter = activeFilter,
+            TotalCount = pendingCount + activeCount,
+            PendingCount = pendingCount,
+            ActiveCount = activeCount,
             Medicines = medicines,
             Categories = categories,
             NewMedicine = new AddMedicineInputViewModel
@@ -451,6 +527,11 @@ public sealed class AdminService(
     {
         ArgumentNullException.ThrowIfNull(input);
 
+        if (!Enum.IsDefined(input.PrescriptionType))
+        {
+            return ServiceResult<Medicine>.Failure("Please select a valid regulatory classification.");
+        }
+
         var category = await _context.Categories
             .AsNoTracking()
             .FirstOrDefaultAsync(c => c.Id == input.CategoryId);
@@ -460,16 +541,42 @@ public sealed class AdminService(
             return ServiceResult<Medicine>.Failure("Selected category was not found.");
         }
 
+        var nameEn = input.NameEn.Trim();
+        var nameAr = input.NameAr.Trim();
+        var genericName = input.GenericName.Trim();
+        var strength = input.Strength.Trim();
+        var dosageForm = input.DosageForm.Trim();
+        var packageSize = input.PackageSize.Trim();
+
         return await _context.ExecuteRetryableAsync(async () =>
         {
+            var nameLower = nameEn.ToLowerInvariant();
+            var strengthLower = strength.ToLowerInvariant();
+            var formLower = dosageForm.ToLowerInvariant();
+            var packLower = packageSize.ToLowerInvariant();
+
+            var duplicateExists = await _context.Medicines
+                .AsNoTracking()
+                .AnyAsync(m =>
+                    m.NameEn.ToLower() == nameLower
+                    && m.Strength.ToLower() == strengthLower
+                    && m.DosageForm.ToLower() == formLower
+                    && m.PackageSize.ToLower() == packLower);
+
+            if (duplicateExists)
+            {
+                return ServiceResult<Medicine>.Failure(
+                    $"'{nameEn}' ({strength}, {dosageForm}, {packageSize}) already exists in the catalog.");
+            }
+
             var medicine = new Medicine
             {
-                NameEn = input.NameEn.Trim(),
-                NameAr = input.NameAr.Trim(),
-                GenericName = input.GenericName.Trim(),
-                Strength = input.Strength.Trim(),
-                DosageForm = input.DosageForm.Trim(),
-                PackageSize = input.PackageSize.Trim(),
+                NameEn = nameEn,
+                NameAr = nameAr,
+                GenericName = genericName,
+                Strength = strength,
+                DosageForm = dosageForm,
+                PackageSize = packageSize,
                 CategoryId = input.CategoryId,
                 PrescriptionType = input.PrescriptionType,
                 IsActive = true
@@ -518,6 +625,118 @@ public sealed class AdminService(
                 "Medicine",
                 medicine.Id.ToString(),
                 $"Set medicine '{medicine.NameEn}' ({medicine.Strength}) IsActive={medicine.IsActive}.");
+
+            await transaction.CommitAsync();
+            return ServiceResult<Medicine>.Success(medicine);
+        });
+    }
+
+    public async Task<ServiceResult<Medicine>> ReviewAndApproveMedicineAsync(
+        ReviewAndApproveMedicineInputViewModel input,
+        string actorUserId,
+        string actorEmail)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+
+        if (!Enum.IsDefined(input.PrescriptionType))
+        {
+            return ServiceResult<Medicine>.Failure("Please select a valid regulatory classification.");
+        }
+
+        var trimmedNameAr = input.NameAr.Trim();
+        if (string.IsNullOrWhiteSpace(trimmedNameAr))
+        {
+            return ServiceResult<Medicine>.Failure("Arabic name is required before approving a medicine.");
+        }
+
+        var category = await _context.Categories
+            .AsNoTracking()
+            .FirstOrDefaultAsync(c => c.Id == input.CategoryId);
+
+        if (category is null)
+        {
+            return ServiceResult<Medicine>.Failure("Selected category was not found.");
+        }
+
+        var trimmedNote = string.IsNullOrWhiteSpace(input.ReviewNote) ? null : input.ReviewNote.Trim();
+
+        return await _context.ExecuteRetryableAsync(async () =>
+        {
+            var medicine = await _context.Medicines.FirstOrDefaultAsync(m => m.Id == input.MedicineId);
+            if (medicine is null)
+            {
+                return ServiceResult<Medicine>.Failure("Medicine not found.");
+            }
+
+            var oldClass = medicine.PrescriptionType;
+            var wasActive = medicine.IsActive;
+
+            await using var transaction = await _context.Database.BeginTransactionAsync();
+
+            medicine.NameAr = trimmedNameAr.Length <= 200 ? trimmedNameAr : trimmedNameAr[..200];
+            medicine.CategoryId = category.Id;
+            medicine.PrescriptionType = input.PrescriptionType;
+            medicine.IsActive = true;
+
+            await _context.SaveChangesAsync();
+
+            var notePart = trimmedNote is null ? string.Empty : $" Note: {trimmedNote}";
+            await _auditService.LogAsync(
+                actorUserId,
+                actorEmail,
+                "MedicineApproved",
+                "Medicine",
+                medicine.Id.ToString(),
+                $"Reviewed & approved medicine '{medicine.NameEn}' ({medicine.NameAr}), {medicine.Strength} {medicine.DosageForm}. WasActive={wasActive}->True, Category={category.NameEn}, RegulatoryClass={oldClass}->{medicine.PrescriptionType}.{notePart}");
+
+            await transaction.CommitAsync();
+            return ServiceResult<Medicine>.Success(medicine);
+        });
+    }
+
+    public async Task<ServiceResult<Medicine>> UpdateMedicineRegulatoryClassAsync(
+        UpdateMedicineRegulatoryClassInputViewModel input,
+        string actorUserId,
+        string actorEmail)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+
+        if (!Enum.IsDefined(input.PrescriptionType))
+        {
+            return ServiceResult<Medicine>.Failure("Please select a valid regulatory classification.");
+        }
+
+        var trimmedReason = string.IsNullOrWhiteSpace(input.Reason) ? null : input.Reason.Trim();
+
+        return await _context.ExecuteRetryableAsync(async () =>
+        {
+            var medicine = await _context.Medicines.FirstOrDefaultAsync(m => m.Id == input.MedicineId);
+            if (medicine is null)
+            {
+                return ServiceResult<Medicine>.Failure("Medicine not found.");
+            }
+
+            if (medicine.PrescriptionType == input.PrescriptionType)
+            {
+                return ServiceResult<Medicine>.Failure(
+                    $"'{medicine.NameEn}' is already classified as {medicine.PrescriptionType.ToDisplayName()}.");
+            }
+
+            var oldClass = medicine.PrescriptionType;
+
+            await using var transaction = await _context.Database.BeginTransactionAsync();
+
+            medicine.PrescriptionType = input.PrescriptionType;
+            await _context.SaveChangesAsync();
+
+            var reasonPart = trimmedReason is null ? string.Empty : $" Reason: {trimmedReason}";
+            await _auditService.LogAsync(
+                actorUserId,
+                actorEmail,
+                "MedicineRegulatoryClassUpdated",
+                "Medicine",
+                medicine.Id.ToString(),
+                $"Updated regulatory classification for '{medicine.NameEn}' ({medicine.Strength}) from {oldClass} to {medicine.PrescriptionType}.{reasonPart}");
 
             await transaction.CommitAsync();
             return ServiceResult<Medicine>.Success(medicine);
@@ -596,13 +815,47 @@ public sealed class AdminService(
             .AsNoTracking()
             .CountAsync(p => p.VerificationStatus == VerificationStatus.Verified && p.ReliabilityScore < LowReliabilityThreshold, cancellationToken);
 
+        var pendingMedicines = await _context.Medicines
+            .AsNoTracking()
+            .CountAsync(m => !m.IsActive, cancellationToken);
+
         return new AdminHeaderViewModel
         {
             ActiveTab = activeTab,
             PendingVerificationsCount = pendingVerifications,
             OpenOrEscalatedIncidentsCount = openOrEscalatedIncidents,
             ActiveReservationsCount = activeReservations,
-            LowReliabilityVerifiedPharmaciesCount = lowReliabilityVerified
+            LowReliabilityVerifiedPharmaciesCount = lowReliabilityVerified,
+            PendingMedicinesCount = pendingMedicines
         };
+    }
+
+    private static (string? SuggestedClass, string? RequestedBy) ParseMedicineRequestDetails(string details)
+    {
+        string? suggestedClass = null;
+        string? requestedBy = null;
+
+        const string suggestedPrefix = "SuggestedClass=";
+        var idx = details.IndexOf(suggestedPrefix, StringComparison.OrdinalIgnoreCase);
+        if (idx >= 0)
+        {
+            var start = idx + suggestedPrefix.Length;
+            var end = details.IndexOfAny([' ', '|', ';'], start);
+            var rawToken = end >= 0 ? details[start..end] : details[start..];
+            if (Enum.TryParse<PrescriptionType>(rawToken.Trim(), ignoreCase: true, out var parsedType))
+            {
+                suggestedClass = parsedType.ToDisplayName();
+            }
+        }
+
+        var pipeIdx = details.IndexOf('|');
+        var body = pipeIdx >= 0 ? details[(pipeIdx + 1)..].Trim() : details;
+        var reqIdx = body.IndexOf(" requested ", StringComparison.OrdinalIgnoreCase);
+        if (reqIdx > 0)
+        {
+            requestedBy = body[..reqIdx].Trim();
+        }
+
+        return (suggestedClass, requestedBy);
     }
 }

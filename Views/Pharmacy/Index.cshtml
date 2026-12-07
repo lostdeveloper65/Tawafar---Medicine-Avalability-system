@@ -1,23 +1,35 @@
 @model PharmacyOverviewViewModel
 @{
-    ViewData["Title"] = "Pharmacy Dashboard";
+    ViewData["Title"] = Model.HasPharmacy ? "Pharmacy Dashboard" : "Register Your Pharmacy";
 }
 
 @if (!Model.HasPharmacy)
 {
-    <div class="tawafar-card p-5 text-center">
-        <div class="display-6 text-teal mb-3">
-            <i class="bi bi-hospital"></i>
-        </div>
-        <h1 class="h4 fw-bold mb-2">No Pharmacy Linked to Your Account</h1>
-        <p class="text-muted mb-0">
-            Please contact a Tawafar administrator to register and link your pharmacy profile.
-        </p>
-    </div>
-    return;
+    <partial name="_RegisterPharmacyForm" model="Model.OnboardingForm" />
 }
-
+else
+{
 <partial name="_PharmacyHeader" model="Model.Header" />
+
+@if (Model.Header.VerificationStatus == VerificationStatus.PendingReview)
+{
+    <div class="alert alert-warning border-0 shadow-sm d-flex align-items-start gap-2 mb-4" role="status">
+        <i class="bi bi-hourglass-split fs-5 mt-1"></i>
+        <div>
+            <strong>Pending Admin Verification:</strong> Your pharmacy is currently in the Admin Verification Queue.
+            It will remain hidden from public patient searches until approved by a Tawafar administrator. You can still configure your medicine inventory in the meantime.
+        </div>
+    </div>
+}
+else if (Model.Header.VerificationStatus == VerificationStatus.Rejected || Model.Header.VerificationStatus == VerificationStatus.Suspended)
+{
+    <div class="alert alert-danger border-0 shadow-sm d-flex align-items-start gap-2 mb-4" role="status">
+        <i class="bi bi-exclamation-octagon-fill fs-5 mt-1"></i>
+        <div>
+            <strong>Pharmacy @Model.Header.VerificationStatus.ToDisplayName():</strong> This pharmacy is currently hidden from public patient search results. Please contact a Tawafar administrator for assistance.
+        </div>
+    </div>
+}
 
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
     <div>
@@ -54,7 +66,7 @@
                 }
                 else
                 {
-                    <span class="badge rounded-pill bg-light text-dark border px-3 py-2">
+                    <span class="badge rounded-pill bg-body-tertiary text-body border px-3 py-2">
                         @Model.Reliability.ValidInteractionCount interactions
                     </span>
                 }
@@ -74,31 +86,31 @@
 
             <div class="row g-2 small">
                 <div class="col-6 col-sm-4">
-                    <div class="bg-light rounded-3 p-2">
+                    <div class="bg-body-tertiary border rounded-3 p-2">
                         <div class="text-muted">Inventory Accuracy (40%)</div>
                         <div class="fw-bold">@Model.Reliability.InventoryAccuracy.ToString("0.0")%</div>
                     </div>
                 </div>
                 <div class="col-6 col-sm-4">
-                    <div class="bg-light rounded-3 p-2">
+                    <div class="bg-body-tertiary border rounded-3 p-2">
                         <div class="text-muted">Fulfillment (25%)</div>
                         <div class="fw-bold">@Model.Reliability.FulfillmentRate.ToString("0.0")%</div>
                     </div>
                 </div>
                 <div class="col-6 col-sm-4">
-                    <div class="bg-light rounded-3 p-2">
+                    <div class="bg-body-tertiary border rounded-3 p-2">
                         <div class="text-muted">Non-Cancellation (15%)</div>
                         <div class="fw-bold">@Model.Reliability.NonCancellationRate.ToString("0.0")%</div>
                     </div>
                 </div>
                 <div class="col-6 col-sm-6">
-                    <div class="bg-light rounded-3 p-2">
+                    <div class="bg-body-tertiary border rounded-3 p-2">
                         <div class="text-muted">Update Activity (10%)</div>
                         <div class="fw-bold">@Model.Reliability.UpdateActivityScore.ToString("0.0")%</div>
                     </div>
                 </div>
                 <div class="col-12 col-sm-6">
-                    <div class="bg-light rounded-3 p-2">
+                    <div class="bg-body-tertiary border rounded-3 p-2">
                         <div class="text-muted">Customer Ratings (10%)</div>
                         <div class="fw-bold">@Model.Reliability.CustomerRatings.ToString("0.0")%</div>
                     </div>
@@ -125,7 +137,7 @@
         <div class="tawafar-card p-4 h-100 d-flex flex-column justify-content-between">
             <div>
                 <div class="small text-uppercase fw-semibold text-muted mb-1">Pending Reservations</div>
-                <div class="h2 fw-bold @(Model.PendingReservationsCount > 0 ? "text-danger" : "text-dark") mb-1">
+                <div class="h2 fw-bold @(Model.PendingReservationsCount > 0 ? "text-danger" : "text-body") mb-1">
                     @Model.PendingReservationsCount
                 </div>
                 <div class="small text-muted mb-3">
@@ -179,7 +191,7 @@
 
     @if (Model.Alerts.Count == 0)
     {
-        <div class="bg-light rounded-4 p-4 text-center text-muted">
+        <div class="bg-body-tertiary border rounded-4 p-4 text-center text-muted">
             <i class="bi bi-check-circle-fill text-success fs-3 d-block mb-2"></i>
             All stocked medicines are fresh (&le; 24h) and there are no open inconsistency incidents.
         </div>
@@ -188,7 +200,7 @@
     {
         <div class="table-responsive">
             <table class="table align-middle mb-0">
-                <thead class="table-light">
+                <thead class="tawafar-table-head">
                     <tr>
                         <th>Medicine</th>
                         <th>Alert Status</th>
@@ -239,3 +251,19 @@
         </div>
     }
 </section>
+}
+
+@section Scripts {
+    @if (!Model.HasPharmacy)
+    {
+        <partial name="_ValidationScriptsPartial" />
+        <script>
+            document.getElementById('setOpen24HoursBtn')?.addEventListener('click', function () {
+                const openInput = document.getElementById('OpeningTime');
+                const closeInput = document.getElementById('ClosingTime');
+                if (openInput) openInput.value = '00:00';
+                if (closeInput) closeInput.value = '23:59';
+            });
+        </script>
+    }
+}

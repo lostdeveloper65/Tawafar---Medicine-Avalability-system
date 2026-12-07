@@ -1,0 +1,46 @@
+@model string
+@{
+    var prefix = string.IsNullOrWhiteSpace(Model) ? "openFda" : Model;
+}
+
+<div class="tawafar-openfda-box p-3 mb-3"
+     id="@(prefix)Root"
+     data-endpoint="@Url.Action("LookupExternalDrug", "Pharmacy")">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+        <label for="@(prefix)QueryInput" class="form-label fw-semibold mb-0 small text-teal">
+            <i class="bi bi-globe2 me-1"></i>Autofill from Global Drug DB (OpenFDA)
+        </label>
+        <span class="badge rounded-pill bg-teal-subtle text-teal">US FDA NDC Directory</span>
+    </div>
+
+    <div class="input-group input-group-sm">
+        <span class="input-group-text tawafar-input-addon">
+            <i class="bi bi-search text-teal"></i>
+        </span>
+        <input type="text"
+               class="form-control js-openfda-query"
+               id="@(prefix)QueryInput"
+               placeholder="Search by English brand or generic name (e.g., Augmentin, Metformin, Ibuprofen)..."
+               maxlength="100"
+               autocomplete="off" />
+        <button type="button"
+                class="btn btn-outline-teal fw-semibold js-openfda-search-btn"
+                id="@(prefix)SearchBtn">
+            <span class="js-openfda-btn-label">
+                <i class="bi bi-cloud-download me-1"></i>Search OpenFDA
+            </span>
+            <span class="spinner-border spinner-border-sm d-none js-openfda-spinner"
+                  role="status"
+                  aria-hidden="true"></span>
+        </button>
+    </div>
+
+    <div class="form-text small">
+        Select a result below to import Brand Name, Generic Name, Strength, Dosage Form, and a Category hint.
+    </div>
+
+    <div class="small mt-2 d-none js-openfda-status" role="status" aria-live="polite"></div>
+    <div class="tawafar-openfda-results mt-2 d-none js-openfda-results"
+         role="listbox"
+         aria-label="OpenFDA drug matches"></div>
+</div>

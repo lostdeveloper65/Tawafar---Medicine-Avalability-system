@@ -20,7 +20,7 @@
                     aria-expanded="false">
                 <i class="bi bi-lightning-charge-fill me-1"></i>Demo Switch
             </button>
-            <div class="dropdown-menu dropdown-menu-end shadow-sm border-0 p-2" style="min-width: 240px;">
+            <div class="dropdown-menu dropdown-menu-end tawafar-dropdown-menu p-2" style="min-width: 240px;">
                 <div class="dropdown-header small text-uppercase fw-bold text-muted px-2 py-1">
                     One-Click Demo Role
                 </div>
@@ -54,7 +54,7 @@
     @if (SignInManager.IsSignedIn(User))
     {
         <li class="nav-item">
-            <a class="nav-link text-dark fw-medium" asp-area="Identity" asp-page="/Account/Manage/Index" title="Manage account">
+            <a class="nav-link text-body fw-medium" asp-area="Identity" asp-page="/Account/Manage/Index" title="Manage account">
                 <i class="bi bi-person-circle text-teal me-1"></i>@User.Identity?.Name
             </a>
         </li>

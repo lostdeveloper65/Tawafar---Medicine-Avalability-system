@@ -50,7 +50,7 @@ else
                 ReservationStatus.Fulfilled => "bg-primary",
                 ReservationStatus.CancelledByUser => "bg-secondary",
                 ReservationStatus.CancelledByPharmacy => "bg-danger",
-                ReservationStatus.Expired => "bg-dark",
+                ReservationStatus.Expired => "tawafar-badge-muted",
                 _ => "bg-secondary"
             };
             var statusLabel = item.Status switch
@@ -78,15 +78,15 @@ else
                         <div class="text-end flex-shrink-0">
                             <span class="badge rounded-pill @statusBadgeClass px-3 py-2">@statusLabel</span>
                             <div class="mt-2">
-                                <span class="badge bg-light text-dark border rounded-pill px-2 py-1">
+                                <span class="badge bg-body-tertiary text-body border rounded-pill px-2 py-1">
                                     Qty: @item.Quantity @(item.Quantity == 1 ? "unit" : "units")
                                 </span>
                             </div>
                         </div>
                     </div>
 
-                    <div class="bg-light rounded-3 p-3 mb-3 small">
-                        <div class="fw-semibold text-dark mb-1">
+                    <div class="bg-body-tertiary border rounded-3 p-3 mb-3 small">
+                        <div class="fw-semibold text-body mb-1">
                             <i class="bi bi-hospital text-teal me-1"></i>@item.PharmacyName
                         </div>
                         <div class="text-muted">
@@ -103,7 +103,7 @@ else
                             <div class="small text-uppercase fw-bold text-teal mb-1">
                                 <i class="bi bi-upc-scan me-1"></i>4-Digit Pickup Code
                             </div>
-                            <div class="display-6 fw-bold text-dark tawafar-pickup-digits">@item.PickupCode</div>
+                            <div class="display-6 fw-bold text-body tawafar-pickup-digits">@item.PickupCode</div>
                             <div class="small text-muted mt-1">Show this code to the pharmacist before expiry.</div>
                         </div>
                     }

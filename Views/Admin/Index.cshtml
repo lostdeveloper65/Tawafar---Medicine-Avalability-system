@@ -10,7 +10,7 @@
         <div class="tawafar-card p-4 h-100 d-flex flex-column justify-content-between">
             <div>
                 <div class="small text-uppercase fw-semibold text-muted mb-1">Pending Verifications</div>
-                <div class="display-6 fw-bold @(Model.Header.PendingVerificationsCount > 0 ? "text-warning" : "text-dark") mb-2">
+                <div class="display-6 fw-bold @(Model.Header.PendingVerificationsCount > 0 ? "text-warning" : "text-body") mb-2">
                     @Model.Header.PendingVerificationsCount
                 </div>
                 <p class="small text-muted mb-3">Pharmacies awaiting license &amp; onboarding review.</p>
@@ -85,14 +85,14 @@
                 Pharmacies with low reliability (&lt; 60%), active inconsistency incidents, items under review, or pending verification.
             </p>
         </div>
-        <span class="badge rounded-pill bg-light text-dark border px-3 py-2">
+        <span class="badge rounded-pill bg-body-tertiary text-body border px-3 py-2">
             @Model.NeedsReviewPharmacies.Count Flagged
         </span>
     </div>
 
     @if (Model.NeedsReviewPharmacies.Count == 0)
     {
-        <div class="bg-light rounded-4 p-4 text-center text-muted">
+        <div class="bg-body-tertiary border rounded-4 p-4 text-center text-muted">
             <i class="bi bi-check-circle-fill text-success fs-3 d-block mb-2"></i>
             All pharmacies are currently healthy and verified with no pending flags.
         </div>
@@ -101,7 +101,7 @@
     {
         <div class="table-responsive">
             <table class="table align-middle mb-0">
-                <thead class="table-light">
+                <thead class="tawafar-table-head">
                     <tr>
                         <th>Pharmacy</th>
                         <th>Location</th>
@@ -119,10 +119,10 @@
                             VerificationStatus.Verified => "bg-success",
                             VerificationStatus.PendingReview => "bg-warning text-dark",
                             VerificationStatus.Rejected => "bg-danger",
-                            VerificationStatus.Suspended => "bg-dark",
+                            VerificationStatus.Suspended => "tawafar-badge-muted",
                             _ => "bg-secondary"
                         };
-                        var scoreClass = item.ReliabilityScore < 60.0 ? "text-danger fw-bold" : "text-dark fw-semibold";
+                        var scoreClass = item.ReliabilityScore < 60.0 ? "text-danger fw-bold" : "text-body fw-semibold";
 
                         <tr>
                             <td>
@@ -138,7 +138,7 @@
                                 <div class="d-flex flex-wrap gap-1">
                                     @foreach (var reason in item.Reasons)
                                     {
-                                        <span class="badge bg-warning-subtle text-dark border border-warning-subtle">@reason</span>
+                                        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">@reason</span>
                                     }
                                 </div>
                             </td>

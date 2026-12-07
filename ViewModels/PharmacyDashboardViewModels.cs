@@ -63,6 +63,7 @@ public sealed class PharmacyAlertItemViewModel
 public sealed class PharmacyOverviewViewModel
 {
     public bool HasPharmacy { get; init; } = true;
+    public RegisterPharmacyInputViewModel OnboardingForm { get; set; } = new();
     public PharmacyDashboardHeaderViewModel Header { get; init; } = new();
     public PharmacyReliabilityBreakdownViewModel Reliability { get; init; } = new();
     public int PendingReservationsCount { get; init; }
@@ -71,6 +72,45 @@ public sealed class PharmacyOverviewViewModel
     public int OpenIncidentsCount { get; init; }
     public int TotalInventoryCount { get; init; }
     public IReadOnlyList<PharmacyAlertItemViewModel> Alerts { get; init; } = [];
+}
+
+public sealed class RegisterPharmacyInputViewModel
+{
+    [Required(ErrorMessage = "Pharmacy name is required.")]
+    [StringLength(200, MinimumLength = 2, ErrorMessage = "Pharmacy name must be between 2 and 200 characters.")]
+    [Display(Name = "Pharmacy Name")]
+    public string Name { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "License number is required.")]
+    [StringLength(80, MinimumLength = 3, ErrorMessage = "License number must be between 3 and 80 characters.")]
+    [Display(Name = "License Number")]
+    public string LicenseNumber { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "City is required.")]
+    [StringLength(100, MinimumLength = 2, ErrorMessage = "City must be between 2 and 100 characters.")]
+    [Display(Name = "City")]
+    public string City { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Street address is required.")]
+    [StringLength(300, MinimumLength = 5, ErrorMessage = "Address must be between 5 and 300 characters.")]
+    [Display(Name = "Address")]
+    public string Address { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Pharmacy phone number is required.")]
+    [StringLength(30, ErrorMessage = "Phone number cannot exceed 30 characters.")]
+    [RegularExpression(ValidationPatterns.PhoneRegex, ErrorMessage = ValidationPatterns.PhoneErrorMessage)]
+    [Display(Name = "Phone")]
+    public string Phone { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Opening time is required.")]
+    [DataType(DataType.Time)]
+    [Display(Name = "Opening Time")]
+    public TimeSpan OpeningTime { get; set; } = new(9, 0, 0);
+
+    [Required(ErrorMessage = "Closing time is required.")]
+    [DataType(DataType.Time)]
+    [Display(Name = "Closing Time")]
+    public TimeSpan ClosingTime { get; set; } = new(23, 0, 0);
 }
 
 public sealed class PharmacyInventoryItemViewModel
@@ -101,10 +141,23 @@ public sealed class PharmacyInventoryItemViewModel
 public sealed class CatalogMedicineOptionViewModel
 {
     public int Id { get; init; }
-    public string DisplayName { get; init; } = string.Empty;
+    public string NameEn { get; init; } = string.Empty;
     public string NameAr { get; init; } = string.Empty;
+    public string GenericName { get; init; } = string.Empty;
+    public string Strength { get; init; } = string.Empty;
+    public string DosageForm { get; init; } = string.Empty;
+    public string PackageSize { get; init; } = string.Empty;
+    public string CategoryNameEn { get; init; } = string.Empty;
+    public string DisplayName { get; init; } = string.Empty;
     public PrescriptionType PrescriptionType { get; init; }
     public bool AlreadyInInventory { get; init; }
+}
+
+public sealed class PharmacyInventoryCategoryOptionViewModel
+{
+    public int Id { get; init; }
+    public string NameEn { get; init; } = string.Empty;
+    public string NameAr { get; init; } = string.Empty;
 }
 
 public sealed class PharmacyInventoryPageViewModel
@@ -112,6 +165,42 @@ public sealed class PharmacyInventoryPageViewModel
     public PharmacyDashboardHeaderViewModel Header { get; init; } = new();
     public IReadOnlyList<PharmacyInventoryItemViewModel> Items { get; init; } = [];
     public IReadOnlyList<CatalogMedicineOptionViewModel> CatalogMedicines { get; init; } = [];
+    public IReadOnlyList<PharmacyInventoryCategoryOptionViewModel> Categories { get; init; } = [];
+}
+
+public sealed class RequestMedicineInputViewModel
+{
+    [Required]
+    [Range(1, int.MaxValue)]
+    public int PharmacyId { get; set; }
+
+    [Required(ErrorMessage = "English / Brand name is required.")]
+    [StringLength(200, MinimumLength = 2, ErrorMessage = "Medicine English name must be between 2 and 200 characters.")]
+    public string NameEn { get; set; } = string.Empty;
+
+    [StringLength(200, ErrorMessage = "Arabic name cannot exceed 200 characters.")]
+    public string? NameAr { get; set; }
+
+    [Required(ErrorMessage = "Generic name is required.")]
+    [StringLength(200, MinimumLength = 2, ErrorMessage = "Generic name must be between 2 and 200 characters.")]
+    public string GenericName { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Strength is required.")]
+    [StringLength(80, ErrorMessage = "Strength cannot exceed 80 characters.")]
+    public string Strength { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Dosage form is required.")]
+    [StringLength(80, ErrorMessage = "Dosage form cannot exceed 80 characters.")]
+    public string DosageForm { get; set; } = string.Empty;
+
+    [StringLength(80, ErrorMessage = "Package size cannot exceed 80 characters.")]
+    public string? PackageSize { get; set; }
+
+    [Required(ErrorMessage = "Please select a category.")]
+    [Range(1, int.MaxValue, ErrorMessage = "Please select a valid category.")]
+    public int CategoryId { get; set; }
+
+    public PrescriptionType SuggestedPrescriptionType { get; set; } = PrescriptionType.PrescriptionOnly;
 }
 
 public sealed class PharmacyReservationItemViewModel

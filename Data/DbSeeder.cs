@@ -152,6 +152,16 @@ public static class DbSeeder
                 throw new InvalidOperationException($"Failed to create user '{email}': {errors}");
             }
         }
+        else if (!user.EmailConfirmed)
+        {
+            user.EmailConfirmed = true;
+            var updateResult = await userManager.UpdateAsync(user);
+            if (!updateResult.Succeeded)
+            {
+                var errors = string.Join("; ", updateResult.Errors.Select(e => e.Description));
+                throw new InvalidOperationException($"Failed to confirm seeded user '{email}': {errors}");
+            }
+        }
 
         if (!await userManager.IsInRoleAsync(user, role))
         {

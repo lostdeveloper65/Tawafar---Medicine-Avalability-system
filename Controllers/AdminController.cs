@@ -185,6 +185,70 @@ public class AdminController(
         return RedirectToAction(nameof(Medicines), new { searchTerm, activeFilter });
     }
 
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ReviewAndApproveMedicine(ReviewAndApproveMedicineInputViewModel model)
+    {
+        var user = await _userManager.GetUserAsync(User);
+        if (user is null)
+        {
+            return Challenge();
+        }
+
+        if (!ModelState.IsValid)
+        {
+            TempData["Error"] = GetFirstModelError() ?? "Please verify the Arabic name, category, and regulatory classification.";
+            return RedirectToAction(nameof(Medicines), new { searchTerm = model.SearchTerm, activeFilter = model.ActiveFilter });
+        }
+
+        var email = user.Email ?? user.UserName ?? string.Empty;
+        var result = await _adminService.ReviewAndApproveMedicineAsync(model, user.Id, email);
+
+        if (!result.Succeeded)
+        {
+            TempData["Error"] = result.ErrorMessage ?? "Could not approve medicine.";
+        }
+        else
+        {
+            TempData["Success"] =
+                $"Approved and published '{result.Data!.NameEn}' ({result.Data.Strength}) as {result.Data.PrescriptionType.ToDisplayName()}.";
+        }
+
+        return RedirectToAction(nameof(Medicines), new { searchTerm = model.SearchTerm, activeFilter = model.ActiveFilter });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> UpdateMedicineRegulatoryClass(UpdateMedicineRegulatoryClassInputViewModel model)
+    {
+        var user = await _userManager.GetUserAsync(User);
+        if (user is null)
+        {
+            return Challenge();
+        }
+
+        if (!ModelState.IsValid)
+        {
+            TempData["Error"] = GetFirstModelError() ?? "Please select a valid regulatory classification.";
+            return RedirectToAction(nameof(Medicines), new { searchTerm = model.SearchTerm, activeFilter = model.ActiveFilter });
+        }
+
+        var email = user.Email ?? user.UserName ?? string.Empty;
+        var result = await _adminService.UpdateMedicineRegulatoryClassAsync(model, user.Id, email);
+
+        if (!result.Succeeded)
+        {
+            TempData["Error"] = result.ErrorMessage ?? "Could not update regulatory classification.";
+        }
+        else
+        {
+            TempData["Success"] =
+                $"Updated regulatory classification for '{result.Data!.NameEn}' ({result.Data.Strength}) to {result.Data.PrescriptionType.ToDisplayName()}.";
+        }
+
+        return RedirectToAction(nameof(Medicines), new { searchTerm = model.SearchTerm, activeFilter = model.ActiveFilter });
+    }
+
     [HttpGet]
     public async Task<IActionResult> AuditLogs(
         int page = 1,

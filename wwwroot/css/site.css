@@ -1,11 +1,219 @@
-:root {
-  --tawafar-teal: #0d9488;
-  --tawafar-teal-dark: #0f766e;
-  --tawafar-teal-subtle: #ccfbf1;
-  --tawafar-emerald: #10b981;
-  --tawafar-surface: #f4f8f8;
-  --tawafar-border: #e2eceb;
+/* ==========================================================================
+   Tawafar Design System — Light & Dark Theme Tokens (Bootstrap 5.3)
+   ========================================================================== */
+
+:root,
+[data-bs-theme="light"] {
+  color-scheme: light;
+
+  /* Core Surfaces & Canvas */
+  --tawafar-canvas: #F6F8FA;
+  --tawafar-surface-card: #FFFFFF;
+  --tawafar-surface-elevated: #F1F5F9;
+  --tawafar-surface-hover: #F8FAFC;
+  --tawafar-navbar-bg: rgba(255, 255, 255, 0.92);
+  --tawafar-footer-bg: #FFFFFF;
+
+  /* Inputs & Borders */
+  --tawafar-input-bg: #FFFFFF;
+  --tawafar-input-border: #CBD5E1;
+  --tawafar-border: rgba(15, 23, 42, 0.10);
+  --tawafar-border-strong: rgba(15, 23, 42, 0.18);
+
+  /* Typography */
+  --tawafar-text: #0F172A;
+  --tawafar-text-muted: #475569;
+
+  /* Brand & Accents */
+  --tawafar-teal: #0D9488;
+  --tawafar-teal-dark: #0F766E;
+  --tawafar-teal-hover: #0F766E;
+  --tawafar-teal-text: #0F766E;
+  --tawafar-teal-subtle: #CCFBF1;
+  --tawafar-teal-subtle-border: rgba(13, 148, 136, 0.24);
+  --tawafar-emerald: #10B981;
+  --tawafar-indigo: #4F46E5;
+  --tawafar-indigo-subtle: rgba(79, 70, 229, 0.10);
+
+  /* Interactive Controls */
+  --tawafar-btn-teal-bg: #0D9488;
+  --tawafar-btn-teal-hover: #0F766E;
+  --tawafar-btn-teal-color: #FFFFFF;
+  --tawafar-focus-ring: rgba(13, 148, 136, 0.24);
+  --tawafar-subtle-btn-bg: #F1F5F9;
+  --tawafar-subtle-btn-hover: #E2E8F0;
+  --tawafar-subtle-btn-color: #334155;
+
+  /* Elevation & Shadows */
+  --tawafar-shadow-navbar: 0 2px 14px rgba(15, 23, 42, 0.05);
+  --tawafar-shadow-card: 0 4px 16px rgba(15, 23, 42, 0.045), 0 1px 3px rgba(15, 23, 42, 0.03);
+  --tawafar-shadow-card-hover: 0 12px 28px rgba(13, 148, 136, 0.12), 0 4px 10px rgba(15, 23, 42, 0.05);
+  --tawafar-shadow-panel: 0 10px 28px rgba(15, 23, 42, 0.06);
+  --tawafar-shadow-dropdown: 0 12px 28px rgba(15, 23, 42, 0.12);
+
+  /* Hero & Domain Components */
+  --tawafar-hero-bg: linear-gradient(135deg, #0F766E 0%, #0D9488 55%, #10B981 100%);
+  --tawafar-hero-shadow: 0 14px 32px rgba(13, 148, 136, 0.18);
+  --tawafar-hero-border: rgba(255, 255, 255, 0.12);
+  --tawafar-hero-badge-bg: rgba(255, 255, 255, 0.95);
+  --tawafar-hero-badge-color: #0F766E;
+  --tawafar-hero-badge-border: transparent;
+  --tawafar-rank-bg: #ECFDF5;
+  --tawafar-rank-border: #A7F3D0;
+  --tawafar-rank-color: #065F46;
+  --tawafar-pickup-bg: linear-gradient(135deg, #ECFDF5 0%, #CCFBF1 100%);
+  --tawafar-role-hover-bg: #F8FFFE;
+  --tawafar-role-checked-bg: #F0FDFA;
+
+  /* Tables & Badges */
+  --tawafar-table-head-bg: #F1F5F9;
+  --tawafar-table-head-color: #334155;
+  --tawafar-row-hover: rgba(13, 148, 136, 0.04);
+  --tawafar-row-warning-bg: rgba(245, 158, 11, 0.12);
+  --tawafar-row-warning-border: rgba(217, 119, 6, 0.25);
+  --tawafar-muted-badge-bg: #334155;
+  --tawafar-muted-badge-color: #F8FAFC;
+  --tawafar-muted-badge-border: transparent;
+  --tawafar-lowstock-bg: #EA580C;
+  --tawafar-lowstock-color: #FFFFFF;
+
+  /* Bootstrap 5.3 Variable Bridge */
+  --bs-body-bg: #F6F8FA;
+  --bs-body-bg-rgb: 246, 248, 250;
+  --bs-body-color: #0F172A;
+  --bs-body-color-rgb: 15, 23, 42;
+  --bs-emphasis-color: #0F172A;
+  --bs-emphasis-color-rgb: 15, 23, 42;
+  --bs-secondary-color: #475569;
+  --bs-secondary-color-rgb: 71, 85, 105;
+  --bs-secondary-bg: #E2E8F0;
+  --bs-secondary-bg-rgb: 226, 232, 240;
+  --bs-tertiary-bg: #F1F5F9;
+  --bs-tertiary-bg-rgb: 241, 245, 249;
+  --bs-border-color: #E2E8F0;
+  --bs-border-color-translucent: rgba(15, 23, 42, 0.10);
+  --bs-primary: #0D9488;
+  --bs-primary-rgb: 13, 148, 136;
+  --bs-link-color: #0F766E;
+  --bs-link-color-rgb: 15, 118, 110;
+  --bs-link-hover-color: #0D9488;
+  --bs-link-hover-color-rgb: 13, 148, 136;
+  --bs-focus-ring-color: rgba(13, 148, 136, 0.24);
+  --bs-card-bg: #FFFFFF;
+  --bs-modal-bg: #FFFFFF;
+  --bs-dropdown-bg: #FFFFFF;
+  --bs-dropdown-link-color: #0F172A;
+  --bs-dropdown-link-hover-bg: #F1F5F9;
+  --bs-dropdown-link-hover-color: #0F172A;
 }
+
+[data-bs-theme="dark"] {
+  color-scheme: dark;
+
+  /* Core Surfaces & Canvas */
+  --tawafar-canvas: #0B1120;
+  --tawafar-surface-card: #111827;
+  --tawafar-surface-elevated: #1E293B;
+  --tawafar-surface-hover: #243247;
+  --tawafar-navbar-bg: rgba(17, 24, 39, 0.88);
+  --tawafar-footer-bg: #111827;
+
+  /* Inputs & Borders */
+  --tawafar-input-bg: #0F172A;
+  --tawafar-input-border: rgba(148, 163, 184, 0.24);
+  --tawafar-border: rgba(148, 163, 184, 0.16);
+  --tawafar-border-strong: rgba(148, 163, 184, 0.30);
+
+  /* Typography */
+  --tawafar-text: #F1F5F9;
+  --tawafar-text-muted: #94A3B8;
+
+  /* Brand & Accents */
+  --tawafar-teal: #14B8A6;
+  --tawafar-teal-dark: #0D9488;
+  --tawafar-teal-hover: #2DD4BF;
+  --tawafar-teal-text: #2DD4BF;
+  --tawafar-teal-subtle: rgba(20, 184, 166, 0.16);
+  --tawafar-teal-subtle-border: rgba(45, 212, 191, 0.30);
+  --tawafar-emerald: #34D399;
+  --tawafar-indigo: #818CF8;
+  --tawafar-indigo-subtle: rgba(129, 140, 248, 0.16);
+
+  /* Interactive Controls */
+  --tawafar-btn-teal-bg: #14B8A6;
+  --tawafar-btn-teal-hover: #2DD4BF;
+  --tawafar-btn-teal-color: #042F2E;
+  --tawafar-focus-ring: rgba(45, 212, 191, 0.28);
+  --tawafar-subtle-btn-bg: #1E293B;
+  --tawafar-subtle-btn-hover: #334155;
+  --tawafar-subtle-btn-color: #E2E8F0;
+
+  /* Elevation & Shadows */
+  --tawafar-shadow-navbar: 0 4px 20px rgba(0, 0, 0, 0.45);
+  --tawafar-shadow-card: 0 6px 20px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  --tawafar-shadow-card-hover: 0 14px 32px rgba(0, 0, 0, 0.50), 0 0 0 1px rgba(45, 212, 191, 0.24);
+  --tawafar-shadow-panel: 0 10px 28px rgba(0, 0, 0, 0.42);
+  --tawafar-shadow-dropdown: 0 14px 32px rgba(0, 0, 0, 0.55);
+
+  /* Hero & Domain Components */
+  --tawafar-hero-bg: linear-gradient(135deg, #0F2937 0%, #0D5C57 52%, #0F766E 100%);
+  --tawafar-hero-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+  --tawafar-hero-border: rgba(45, 212, 191, 0.24);
+  --tawafar-hero-badge-bg: rgba(11, 17, 32, 0.55);
+  --tawafar-hero-badge-color: #5EEAD4;
+  --tawafar-hero-badge-border: rgba(45, 212, 191, 0.30);
+  --tawafar-rank-bg: rgba(20, 184, 166, 0.14);
+  --tawafar-rank-border: rgba(45, 212, 191, 0.32);
+  --tawafar-rank-color: #5EEAD4;
+  --tawafar-pickup-bg: linear-gradient(135deg, rgba(13, 148, 136, 0.18) 0%, rgba(20, 184, 166, 0.09) 100%);
+  --tawafar-role-hover-bg: rgba(20, 184, 166, 0.08);
+  --tawafar-role-checked-bg: rgba(20, 184, 166, 0.15);
+
+  /* Tables & Badges */
+  --tawafar-table-head-bg: #1E293B;
+  --tawafar-table-head-color: #CBD5E1;
+  --tawafar-row-hover: rgba(45, 212, 191, 0.06);
+  --tawafar-row-warning-bg: rgba(245, 158, 11, 0.13);
+  --tawafar-row-warning-border: rgba(251, 191, 36, 0.26);
+  --tawafar-muted-badge-bg: #1E293B;
+  --tawafar-muted-badge-color: #E2E8F0;
+  --tawafar-muted-badge-border: rgba(148, 163, 184, 0.28);
+  --tawafar-lowstock-bg: #EA580C;
+  --tawafar-lowstock-color: #FFFFFF;
+
+  /* Bootstrap 5.3 Variable Bridge */
+  --bs-body-bg: #0B1120;
+  --bs-body-bg-rgb: 11, 17, 32;
+  --bs-body-color: #F1F5F9;
+  --bs-body-color-rgb: 241, 245, 249;
+  --bs-emphasis-color: #F8FAFC;
+  --bs-emphasis-color-rgb: 248, 250, 252;
+  --bs-secondary-color: #94A3B8;
+  --bs-secondary-color-rgb: 148, 163, 184;
+  --bs-secondary-bg: #1E293B;
+  --bs-secondary-bg-rgb: 30, 41, 59;
+  --bs-tertiary-bg: #1E293B;
+  --bs-tertiary-bg-rgb: 30, 41, 59;
+  --bs-border-color: rgba(148, 163, 184, 0.16);
+  --bs-border-color-translucent: rgba(148, 163, 184, 0.16);
+  --bs-primary: #14B8A6;
+  --bs-primary-rgb: 20, 184, 166;
+  --bs-link-color: #2DD4BF;
+  --bs-link-color-rgb: 45, 212, 191;
+  --bs-link-hover-color: #5EEAD4;
+  --bs-link-hover-color-rgb: 94, 234, 212;
+  --bs-focus-ring-color: rgba(45, 212, 191, 0.28);
+  --bs-card-bg: #111827;
+  --bs-modal-bg: #111827;
+  --bs-dropdown-bg: #111827;
+  --bs-dropdown-link-color: #F1F5F9;
+  --bs-dropdown-link-hover-bg: #1E293B;
+  --bs-dropdown-link-hover-color: #F8FAFC;
+}
+
+/* ==========================================================================
+   Base Layout & Smooth Theme Transitions
+   ========================================================================== */
 
 html {
   font-size: 14px;
@@ -19,110 +227,361 @@ html {
   }
 }
 
-body.tawafar-body {
-  background-color: var(--tawafar-surface);
-  color: #1e293b;
-  margin-bottom: 72px;
+/* Transitions apply only after user interaction to ensure zero initial paint flash */
+html.tawafar-theme-transitioning,
+html.tawafar-theme-transitioning body,
+html.tawafar-theme-transitioning .tawafar-navbar,
+html.tawafar-theme-transitioning .tawafar-card,
+html.tawafar-theme-transitioning .tawafar-search-panel,
+html.tawafar-theme-transitioning .tawafar-footer,
+html.tawafar-theme-transitioning .modal-content,
+html.tawafar-theme-transitioning .dropdown-menu,
+html.tawafar-theme-transitioning .form-control,
+html.tawafar-theme-transitioning .form-select {
+  transition: background-color 0.22s ease, color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
 }
 
+body.tawafar-body {
+  background-color: var(--tawafar-canvas);
+  color: var(--tawafar-text);
+  margin-bottom: 72px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ==========================================================================
+   Navbar, Footer & Theme Toggle
+   ========================================================================== */
+
 .tawafar-navbar {
-  box-shadow: 0 2px 12px rgba(15, 118, 110, 0.06);
+  background-color: var(--tawafar-navbar-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-color: var(--tawafar-border) !important;
+  box-shadow: var(--tawafar-shadow-navbar);
+}
+
+.tawafar-navbar .nav-link {
+  color: var(--tawafar-text-muted);
+  border-radius: 999px;
+  padding: 0.45rem 0.85rem;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.tawafar-navbar .nav-link:hover,
+.tawafar-navbar .nav-link:focus-visible {
+  color: var(--tawafar-teal-text);
+  background-color: var(--tawafar-teal-subtle);
 }
 
 .tawafar-brand-mark {
   width: 34px;
   height: 34px;
   border-radius: 10px;
-  background: linear-gradient(135deg, var(--tawafar-teal), var(--tawafar-emerald));
-  color: #ffffff;
+  background: linear-gradient(135deg, #0D9488, #10B981);
+  color: #FFFFFF;
   font-size: 1.05rem;
+  box-shadow: 0 3px 10px rgba(13, 148, 136, 0.25);
 }
 
+.tawafar-theme-toggle-btn {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  color: var(--tawafar-text-muted);
+  background-color: var(--tawafar-surface-elevated);
+  border: 1px solid var(--tawafar-border);
+  transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+@media (max-width: 991.98px) {
+  .tawafar-theme-toggle-btn {
+    width: 100%;
+    height: auto;
+    padding: 0.45rem 0.9rem;
+    justify-content: flex-start !important;
+  }
+}
+
+.tawafar-theme-toggle-btn:hover,
+.tawafar-theme-toggle-btn:focus-visible {
+  color: var(--tawafar-teal-text);
+  background-color: var(--tawafar-teal-subtle);
+  border-color: var(--tawafar-teal-subtle-border);
+  transform: translateY(-1px);
+}
+
+.tawafar-footer {
+  background-color: var(--tawafar-footer-bg);
+  border-color: var(--tawafar-border) !important;
+}
+
+.footer {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  line-height: normal;
+}
+
+.tawafar-divider {
+  border-color: var(--tawafar-border);
+  opacity: 1;
+}
+
+/* ==========================================================================
+   Typography, Brand Accents & Badges
+   ========================================================================== */
+
 .text-teal {
-  color: var(--tawafar-teal-dark) !important;
+  color: var(--tawafar-teal-text) !important;
 }
 
 .bg-teal-subtle {
   background-color: var(--tawafar-teal-subtle) !important;
 }
 
-.btn-teal {
-  background-color: var(--tawafar-teal);
-  border-color: var(--tawafar-teal);
-  color: #ffffff;
+.tawafar-callout-teal {
+  background-color: var(--tawafar-teal-subtle);
+  border: 1px solid var(--tawafar-teal-subtle-border) !important;
+  color: var(--tawafar-text);
+}
+
+.tawafar-hero-badge {
+  background-color: var(--tawafar-hero-badge-bg);
+  color: var(--tawafar-hero-badge-color);
+  border: 1px solid var(--tawafar-hero-badge-border);
+}
+
+.tawafar-rank-pill {
+  background-color: var(--tawafar-rank-bg);
+  border: 1px solid var(--tawafar-rank-border);
+  color: var(--tawafar-rank-color);
+  cursor: help;
+}
+
+.badge-low-stock {
+  background-color: var(--tawafar-lowstock-bg);
+  color: var(--tawafar-lowstock-color);
+}
+
+.tawafar-badge-muted {
+  background-color: var(--tawafar-muted-badge-bg);
+  color: var(--tawafar-muted-badge-color);
+  border: 1px solid var(--tawafar-muted-badge-border);
+}
+
+.tawafar-stat-badge {
+  background-color: var(--tawafar-surface-card);
+  color: var(--tawafar-text);
+  border-color: var(--tawafar-border-strong) !important;
+}
+
+/* ==========================================================================
+   Buttons & Navigation Pills
+   ========================================================================== */
+
+.btn {
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease, transform 0.15s ease;
+}
+
+.btn-teal,
+.btn-primary {
+  background-color: var(--tawafar-btn-teal-bg);
+  border-color: var(--tawafar-btn-teal-bg);
+  color: var(--tawafar-btn-teal-color);
 }
 
 .btn-teal:hover,
-.btn-teal:focus {
-  background-color: var(--tawafar-teal-dark);
-  border-color: var(--tawafar-teal-dark);
-  color: #ffffff;
+.btn-teal:focus,
+.btn-teal:active,
+.btn-primary:hover,
+.btn-primary:focus,
+.btn-primary:active {
+  background-color: var(--tawafar-btn-teal-hover) !important;
+  border-color: var(--tawafar-btn-teal-hover) !important;
+  color: var(--tawafar-btn-teal-color) !important;
+}
+
+.btn-teal:disabled,
+.btn-primary:disabled {
+  background-color: var(--tawafar-btn-teal-bg);
+  border-color: var(--tawafar-btn-teal-bg);
+  color: var(--tawafar-btn-teal-color);
+  opacity: 0.55;
 }
 
 .btn-outline-teal {
-  color: var(--tawafar-teal-dark);
+  color: var(--tawafar-teal-text);
   border-color: var(--tawafar-teal);
-  background-color: #ffffff;
+  background-color: transparent;
 }
 
 .btn-outline-teal:hover,
-.btn-outline-teal:focus {
-  background-color: var(--tawafar-teal);
+.btn-outline-teal:focus,
+.btn-outline-teal:active {
+  background-color: var(--tawafar-btn-teal-bg);
+  border-color: var(--tawafar-btn-teal-bg);
+  color: var(--tawafar-btn-teal-color);
+}
+
+.tawafar-btn-subtle {
+  background-color: var(--tawafar-subtle-btn-bg);
+  border: 1px solid var(--tawafar-border);
+  color: var(--tawafar-subtle-btn-color);
+}
+
+.tawafar-btn-subtle:hover,
+.tawafar-btn-subtle:focus {
+  background-color: var(--tawafar-subtle-btn-hover);
+  border-color: var(--tawafar-border-strong);
+  color: var(--tawafar-text);
+}
+
+[data-bs-theme="dark"] .btn-outline-secondary {
+  color: #CBD5E1;
+  border-color: rgba(148, 163, 184, 0.35);
+}
+
+[data-bs-theme="dark"] .btn-outline-secondary:hover,
+[data-bs-theme="dark"] .btn-outline-secondary:focus {
+  color: #F8FAFC;
+  background-color: #334155;
+  border-color: rgba(148, 163, 184, 0.55);
+}
+
+.tawafar-nav-pill {
+  background-color: var(--tawafar-surface-elevated);
+  color: var(--tawafar-text-muted);
+  border: 1px solid var(--tawafar-border);
+}
+
+.tawafar-nav-pill:hover,
+.tawafar-nav-pill:focus {
+  background-color: var(--tawafar-teal-subtle);
+  color: var(--tawafar-teal-text);
+  border-color: var(--tawafar-teal-subtle-border);
+}
+
+.tawafar-pill-count {
+  background-color: rgba(15, 23, 42, 0.16);
+  color: inherit;
+}
+
+[data-bs-theme="light"] .btn-teal .tawafar-pill-count {
+  background-color: rgba(255, 255, 255, 0.22);
+  color: #FFFFFF;
+}
+
+.nav-pills .nav-link.active,
+.nav-pills .show > .nav-link {
+  background-color: var(--tawafar-btn-teal-bg);
+  color: var(--tawafar-btn-teal-color);
+}
+
+/* ==========================================================================
+   Form Controls, Focus Rings & Dropdowns
+   ========================================================================== */
+
+.form-control,
+.form-select {
+  background-color: var(--tawafar-input-bg);
+  border-color: var(--tawafar-input-border);
+  color: var(--tawafar-text);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.form-control:focus,
+.form-select:focus {
+  background-color: var(--tawafar-input-bg);
+  color: var(--tawafar-text);
   border-color: var(--tawafar-teal);
-  color: #ffffff;
+  box-shadow: 0 0 0 0.22rem var(--tawafar-focus-ring);
+}
+
+.form-floating > .form-control:focus ~ label::after,
+.form-floating > .form-control:not(:placeholder-shown) ~ label::after,
+.form-floating > .form-select ~ label::after {
+  background-color: var(--tawafar-input-bg);
+}
+
+.tawafar-input-addon {
+  background-color: var(--tawafar-input-bg);
+  border-color: var(--tawafar-input-border);
+}
+
+.input-group:focus-within .tawafar-input-addon {
+  border-color: var(--tawafar-teal);
 }
 
 .btn:focus,
 .btn:active:focus,
 .btn-link.nav-link:focus,
-.form-control:focus,
-.form-select:focus,
 .form-check-input:focus {
-  box-shadow: 0 0 0 0.2rem rgba(13, 148, 136, 0.22);
+  box-shadow: 0 0 0 0.22rem var(--tawafar-focus-ring);
   border-color: var(--tawafar-teal);
 }
 
+.form-check-input:checked {
+  background-color: var(--tawafar-btn-teal-bg);
+  border-color: var(--tawafar-btn-teal-bg);
+}
+
+.tawafar-dropdown-menu {
+  background-color: var(--tawafar-surface-card);
+  border: 1px solid var(--tawafar-border) !important;
+  box-shadow: var(--tawafar-shadow-dropdown) !important;
+}
+
+.dropdown-item:hover,
+.dropdown-item:focus {
+  background-color: var(--tawafar-surface-elevated);
+  color: var(--tawafar-text);
+}
+
+/* ==========================================================================
+   Cards, Panels, Modals & Pickups
+   ========================================================================== */
+
 .tawafar-hero {
-  background: linear-gradient(135deg, #0f766e 0%, #0d9488 55%, #10b981 100%);
+  background: var(--tawafar-hero-bg);
+  border: 1px solid var(--tawafar-hero-border);
   border-radius: 1.25rem;
-  color: #ffffff;
-  box-shadow: 0 12px 30px rgba(13, 148, 136, 0.16);
+  color: #FFFFFF;
+  box-shadow: var(--tawafar-hero-shadow);
 }
 
 .tawafar-search-panel {
-  background-color: #ffffff;
+  background-color: var(--tawafar-surface-card);
   border-radius: 1rem;
   border: 1px solid var(--tawafar-border);
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+  box-shadow: var(--tawafar-shadow-panel);
 }
 
 .tawafar-card {
-  background-color: #ffffff;
+  background-color: var(--tawafar-surface-card);
   border: 1px solid var(--tawafar-border);
   border-radius: 1rem;
-  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  box-shadow: var(--tawafar-shadow-card);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
 }
 
 .tawafar-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 10px 24px rgba(15, 118, 110, 0.1);
+  box-shadow: var(--tawafar-shadow-card-hover);
 }
 
-.tawafar-rank-pill {
-  background-color: #ecfdf5;
-  border: 1px solid #a7f3d0;
-  color: #065f46;
-  cursor: help;
+.modal-content {
+  background-color: var(--tawafar-surface-card);
+  border: 1px solid var(--tawafar-border) !important;
+  color: var(--tawafar-text);
 }
 
-.badge-low-stock {
-  background-color: #f97316;
-  color: #ffffff;
+.modal-header,
+.modal-footer {
+  border-color: var(--tawafar-border) !important;
 }
 
 .tawafar-pickup-box {
-  background: linear-gradient(135deg, #ecfdf5 0%, #ccfbf1 100%);
+  background: var(--tawafar-pickup-bg);
   border: 2px dashed var(--tawafar-teal);
   border-radius: 0.85rem;
 }
@@ -132,12 +591,133 @@ body.tawafar-body {
   font-variant-numeric: tabular-nums;
 }
 
-.footer {
-  position: absolute;
-  bottom: 0;
-  width: 100%;
-  line-height: normal;
+.tawafar-radio-option {
+  cursor: pointer;
+  border-color: var(--tawafar-border) !important;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
 }
+
+.tawafar-radio-option:hover {
+  border-color: var(--tawafar-teal) !important;
+  background-color: var(--tawafar-role-hover-bg) !important;
+}
+
+.tawafar-radio-option:has(.form-check-input:checked) {
+  border-color: var(--tawafar-teal) !important;
+  background-color: var(--tawafar-role-checked-bg) !important;
+}
+
+/* ==========================================================================
+   Tables & Pagination
+   ========================================================================== */
+
+.tawafar-card .table {
+  --bs-table-bg: transparent;
+  --bs-table-color: var(--tawafar-text);
+  --bs-table-border-color: var(--tawafar-border);
+  --bs-table-hover-bg: var(--tawafar-row-hover);
+  --bs-table-hover-color: var(--tawafar-text);
+}
+
+.tawafar-table-head th {
+  background-color: var(--tawafar-table-head-bg) !important;
+  color: var(--tawafar-table-head-color) !important;
+  border-bottom: 1px solid var(--tawafar-border-strong);
+  font-weight: 600;
+  font-size: 0.84rem;
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+}
+
+.tawafar-card .table > tbody > tr {
+  transition: background-color 0.12s ease;
+}
+
+.tawafar-card .table > tbody > tr:hover > * {
+  --bs-table-bg-state: var(--tawafar-row-hover);
+}
+
+.table-warning {
+  --bs-table-color: var(--tawafar-text);
+  --bs-table-bg: var(--tawafar-row-warning-bg);
+  --bs-table-border-color: var(--tawafar-row-warning-border);
+  --bs-table-hover-bg: rgba(245, 158, 11, 0.20);
+  --bs-table-hover-color: var(--tawafar-text);
+}
+
+.tawafar-card .table > tbody > tr.table-warning:hover > * {
+  --bs-table-bg-state: rgba(245, 158, 11, 0.18);
+}
+
+[data-bs-theme="dark"] .alert:not(.tawafar-callout-teal) {
+  box-shadow: inset 0 0 0 1px var(--bs-alert-border-color, var(--tawafar-border));
+}
+
+.pagination .page-link {
+  background-color: var(--tawafar-surface-elevated);
+  border-color: var(--tawafar-border);
+  color: var(--tawafar-text);
+}
+
+.pagination .page-link:hover {
+  background-color: var(--tawafar-teal-subtle);
+  border-color: var(--tawafar-teal-subtle-border);
+  color: var(--tawafar-teal-text);
+}
+
+.pagination .page-item.active .page-link {
+  background-color: var(--tawafar-btn-teal-bg);
+  border-color: var(--tawafar-btn-teal-bg);
+  color: var(--tawafar-btn-teal-color);
+}
+
+.pagination .page-item.disabled .page-link {
+  background-color: var(--tawafar-surface-card);
+  border-color: var(--tawafar-border);
+  color: var(--tawafar-text-muted);
+  opacity: 0.55;
+}
+
+/* ==========================================================================
+   Role Selection Cards (Register Page)
+   ========================================================================== */
+
+.tawafar-role-card {
+  cursor: pointer;
+  background-color: var(--tawafar-surface-card);
+  border: 2px solid var(--tawafar-border) !important;
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.tawafar-role-card:hover {
+  border-color: var(--tawafar-teal) !important;
+  background-color: var(--tawafar-role-hover-bg);
+}
+
+.btn-check:checked + .tawafar-role-card {
+  border-color: var(--tawafar-teal) !important;
+  background-color: var(--tawafar-role-checked-bg);
+  box-shadow: 0 6px 18px rgba(13, 148, 136, 0.16);
+}
+
+.btn-check:focus + .tawafar-role-card {
+  box-shadow: 0 0 0 0.22rem var(--tawafar-focus-ring);
+}
+
+.tawafar-role-check {
+  opacity: 0.28;
+  color: var(--tawafar-text-muted);
+  transition: opacity 0.15s ease, color 0.15s ease;
+}
+
+.btn-check:checked + .tawafar-role-card .tawafar-role-check {
+  opacity: 1;
+  color: var(--tawafar-teal);
+}
+
+/* ==========================================================================
+   Leaflet Map & Dark-Mode Map Controls / Popups
+   ========================================================================== */
 
 .tawafar-map-container {
   height: 520px;
@@ -155,8 +735,124 @@ body.tawafar-body {
   vertical-align: middle;
 }
 
-.tawafar-map-dot-available { background-color: #16a34a; }
-.tawafar-map-dot-lowstock { background-color: #f97316; }
-.tawafar-map-dot-outofstock { background-color: #dc2626; }
-.tawafar-map-dot-unknown { background-color: #64748b; }
-.tawafar-map-dot-area { background-color: #0d9488; }
+.tawafar-map-dot-available { background-color: #16A34A; }
+.tawafar-map-dot-lowstock { background-color: #F97316; }
+.tawafar-map-dot-outofstock { background-color: #DC2626; }
+.tawafar-map-dot-unknown { background-color: #64748B; }
+.tawafar-map-dot-area { background-color: #0D9488; }
+
+.leaflet-popup-content-wrapper {
+  background-color: var(--tawafar-surface-card);
+  color: var(--tawafar-text);
+  border: 1px solid var(--tawafar-border);
+  border-radius: 0.9rem;
+  box-shadow: var(--tawafar-shadow-dropdown);
+}
+
+.leaflet-popup-tip {
+  background-color: var(--tawafar-surface-card);
+}
+
+.leaflet-popup-close-button {
+  color: var(--tawafar-text-muted) !important;
+}
+
+.leaflet-popup-close-button:hover {
+  color: var(--tawafar-text) !important;
+}
+
+[data-bs-theme="dark"] .leaflet-container {
+  background-color: #0F172A;
+}
+
+/* Optional fallback filter if Dark Matter tiles fail to load and OSM tiles are used */
+[data-bs-theme="dark"] .tawafar-map-tile-fallback .leaflet-tile-pane {
+  filter: invert(92%) hue-rotate(180deg) brightness(95%) contrast(92%);
+}
+
+[data-bs-theme="dark"] .leaflet-bar {
+  border: 1px solid var(--tawafar-border) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45) !important;
+}
+
+[data-bs-theme="dark"] .leaflet-bar a {
+  background-color: var(--tawafar-surface-card);
+  color: var(--tawafar-text);
+  border-bottom-color: var(--tawafar-border);
+}
+
+[data-bs-theme="dark"] .leaflet-bar a:hover {
+  background-color: var(--tawafar-surface-elevated);
+  color: var(--tawafar-teal-text);
+}
+
+[data-bs-theme="dark"] .leaflet-control-attribution {
+  background: rgba(17, 24, 39, 0.85) !important;
+  color: #94A3B8 !important;
+}
+
+[data-bs-theme="dark"] .leaflet-control-attribution a {
+  color: #2DD4BF !important;
+}
+
+/* ==========================================================================
+   OpenFDA Autofill & Searchable Inventory Picker
+   ========================================================================== */
+
+.tawafar-openfda-box {
+  background-color: var(--tawafar-surface-elevated);
+  border: 1px solid var(--tawafar-border);
+  border-radius: 0.85rem;
+}
+
+.tawafar-openfda-results {
+  max-height: 240px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.tawafar-openfda-result,
+.tawafar-picker-item {
+  width: 100%;
+  text-align: left;
+  background-color: var(--tawafar-surface-card);
+  border: 1px solid var(--tawafar-border);
+  border-radius: 0.75rem;
+  color: var(--tawafar-text);
+  padding: 0.65rem 0.85rem;
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.tawafar-openfda-result:hover,
+.tawafar-openfda-result:focus-visible,
+.tawafar-picker-item:hover,
+.tawafar-picker-item:focus-visible {
+  border-color: var(--tawafar-teal);
+  background-color: var(--tawafar-role-hover-bg);
+  outline: none;
+}
+
+.tawafar-openfda-result.is-selected,
+.tawafar-picker-item.is-selected {
+  border-color: var(--tawafar-teal);
+  background-color: var(--tawafar-role-checked-bg);
+  box-shadow: 0 0 0 0.15rem var(--tawafar-focus-ring);
+}
+
+.tawafar-picker-results {
+  max-height: 210px;
+  overflow-y: auto;
+  background-color: var(--tawafar-surface-elevated);
+  border: 1px solid var(--tawafar-border);
+  border-radius: 0.85rem;
+  padding: 0.5rem;
+}
+
+.tawafar-selected-preview {
+  background-color: var(--tawafar-surface-elevated);
+  border: 1px solid var(--tawafar-teal-subtle-border);
+  border-radius: 0.75rem;
+  color: var(--tawafar-text);
+}

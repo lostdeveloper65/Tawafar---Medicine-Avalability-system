@@ -5,30 +5,57 @@
 
 <partial name="_AdminHeader" model="Model.Header" />
 
+@if (Model.PendingCount > 0 && Model.ActiveFilter != true)
+{
+    <div class="alert alert-warning border-0 shadow-sm d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4" role="status">
+        <div class="d-flex align-items-start gap-2">
+            <i class="bi bi-hourglass-split fs-5 mt-1"></i>
+            <div>
+                <strong>@Model.PendingCount Pending Review Medicine(s):</strong>
+                Inactive and pharmacy-requested medicines appear highlighted at the top below. Verify each Arabic name, category, and Egyptian regulatory classification (OTC, Prescription Only, or Controlled) before activating.
+            </div>
+        </div>
+        @if (Model.ActiveFilter != false)
+        {
+            <a asp-controller="Admin"
+               asp-action="Medicines"
+               asp-route-searchTerm="@Model.SearchTerm"
+               asp-route-activeFilter="false"
+               class="btn btn-sm btn-outline-teal rounded-pill px-3 fw-semibold">
+                Filter Pending Only (@Model.PendingCount)
+            </a>
+        }
+    </div>
+}
+
 <div class="tawafar-card p-3 p-md-4 mb-4">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
-        <form asp-controller="Admin" asp-action="Medicines" method="get" class="d-flex flex-wrap align-items-center gap-2 flex-grow-1">
-            <input type="text"
-                   name="searchTerm"
-                   value="@Model.SearchTerm"
-                   class="form-control form-control-sm"
-                   style="max-width: 280px;"
-                   placeholder="Search English, Arabic, or generic..." />
-            <select name="activeFilter" class="form-select form-select-sm" style="max-width: 170px;">
-                <option value="">All Statuses</option>
-                <option value="true" selected="@(Model.ActiveFilter == true)">Active Only</option>
-                <option value="false" selected="@(Model.ActiveFilter == false)">Inactive Only</option>
-            </select>
-            <button type="submit" class="btn btn-outline-teal btn-sm rounded-pill px-3">
-                <i class="bi bi-search me-1"></i>Filter
-            </button>
-            @if (!string.IsNullOrWhiteSpace(Model.SearchTerm) || Model.ActiveFilter.HasValue)
-            {
-                <a asp-controller="Admin" asp-action="Medicines" class="btn btn-link btn-sm text-secondary text-decoration-none">
-                    Reset
-                </a>
-            }
-        </form>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-controller="Admin"
+               asp-action="Medicines"
+               asp-route-searchTerm="@Model.SearchTerm"
+               class="btn btn-sm rounded-pill px-3 @(Model.ActiveFilter == null ? "btn-teal" : "btn-outline-secondary")">
+                All (@Model.TotalCount)
+            </a>
+            <a asp-controller="Admin"
+               asp-action="Medicines"
+               asp-route-searchTerm="@Model.SearchTerm"
+               asp-route-activeFilter="false"
+               class="btn btn-sm rounded-pill px-3 @(Model.ActiveFilter == false ? "btn-teal" : "btn-outline-secondary")">
+                Pending Review / Inactive (@Model.PendingCount)
+                @if (Model.PendingCount > 0 && Model.ActiveFilter != false)
+                {
+                    <span class="badge rounded-pill bg-warning-subtle text-warning-emphasis border border-warning-subtle ms-1">@Model.PendingCount</span>
+                }
+            </a>
+            <a asp-controller="Admin"
+               asp-action="Medicines"
+               asp-route-searchTerm="@Model.SearchTerm"
+               asp-route-activeFilter="true"
+               class="btn btn-sm rounded-pill px-3 @(Model.ActiveFilter == true ? "btn-teal" : "btn-outline-secondary")">
+                Active (@Model.ActiveCount)
+            </a>
+        </div>
 
         <button type="button"
                 class="btn btn-teal rounded-pill px-4 fw-semibold"
@@ -37,6 +64,29 @@
             <i class="bi bi-plus-circle me-1"></i>Add New Medicine
         </button>
     </div>
+
+    <form asp-controller="Admin" asp-action="Medicines" method="get" class="d-flex flex-wrap align-items-center gap-2 pt-3 border-top">
+        <input type="text"
+               name="searchTerm"
+               value="@Model.SearchTerm"
+               class="form-control form-control-sm"
+               style="max-width: 300px;"
+               placeholder="Search English, Arabic, or generic..." />
+        <select name="activeFilter" class="form-select form-select-sm" style="max-width: 210px;">
+            <option value="">All Statuses</option>
+            <option value="false" selected="@(Model.ActiveFilter == false)">Pending Review / Inactive</option>
+            <option value="true" selected="@(Model.ActiveFilter == true)">Active Only</option>
+        </select>
+        <button type="submit" class="btn btn-outline-teal btn-sm rounded-pill px-3">
+            <i class="bi bi-search me-1"></i>Filter
+        </button>
+        @if (!string.IsNullOrWhiteSpace(Model.SearchTerm) || Model.ActiveFilter.HasValue)
+        {
+            <a asp-controller="Admin" asp-action="Medicines" class="btn btn-link btn-sm text-body-secondary text-decoration-none">
+                Reset
+            </a>
+        }
+    </form>
 </div>
 
 @if (Model.Medicines.Count == 0)
@@ -51,12 +101,12 @@ else
     <div class="tawafar-card p-3 p-md-4">
         <div class="table-responsive">
             <table class="table align-middle mb-0">
-                <thead class="table-light">
+                <thead class="tawafar-table-head">
                     <tr>
                         <th>Medicine</th>
                         <th>Strength &amp; Form</th>
                         <th>Category</th>
-                        <th>Prescription</th>
+                        <th>Regulatory Class</th>
                         <th>Status</th>
                         <th class="text-center">Usage</th>
                         <th class="text-end">Action</th>
@@ -67,16 +117,36 @@ else
                     {
                         var rxBadgeClass = item.PrescriptionType switch
                         {
-                            PrescriptionType.Controlled => "bg-dark text-white",
+                            PrescriptionType.Controlled => "bg-danger-subtle text-danger-emphasis border border-danger-subtle",
                             PrescriptionType.PrescriptionOnly => "bg-info-subtle text-info-emphasis",
-                            _ => "bg-light text-dark border"
+                            _ => "bg-teal-subtle text-teal"
                         };
 
-                        <tr class="@(!item.IsActive ? "opacity-75" : "")">
+                        <tr class="@(!item.IsActive ? "table-warning" : "")">
                             <td>
-                                <div class="fw-semibold">@item.NameEn</div>
+                                <div class="d-flex flex-wrap align-items-center gap-2">
+                                    <span class="fw-semibold">@item.NameEn</span>
+                                    @if (item.IsPharmacyRequested && !item.IsActive)
+                                    {
+                                        <span class="badge rounded-pill bg-warning-subtle text-warning-emphasis border border-warning">
+                                            <i class="bi bi-shop me-1"></i>Pharmacy Request
+                                        </span>
+                                    }
+                                </div>
                                 <div class="small text-teal" dir="rtl" lang="ar">@item.NameAr</div>
                                 <div class="small text-muted">@item.GenericName</div>
+                                @if (!item.IsActive && !string.IsNullOrWhiteSpace(item.RequestedBySummary))
+                                {
+                                    <div class="small text-body-secondary mt-1">
+                                        <i class="bi bi-person-lines-fill me-1"></i>@item.RequestedBySummary
+                                        @if (!string.IsNullOrWhiteSpace(item.PharmacySuggestedClass))
+                                        {
+                                            <span class="badge bg-body-tertiary text-body border ms-1">
+                                                Suggested: @item.PharmacySuggestedClass
+                                            </span>
+                                        }
+                                    </div>
+                                }
                             </td>
                             <td class="small">
                                 <div class="fw-semibold">@item.Strength</div>
@@ -93,33 +163,67 @@ else
                                 }
                                 else
                                 {
-                                    <span class="badge rounded-pill bg-secondary px-3">Inactive</span>
+                                    <span class="badge rounded-pill bg-warning-subtle text-warning-emphasis border border-warning px-3">
+                                        <i class="bi bi-hourglass-split me-1"></i>Pending Review
+                                    </span>
                                 }
                             </td>
                             <td class="text-center small text-muted">
                                 <div>@item.StockedPharmaciesCount pharmacy(ies)</div>
                                 <div>@item.ReservationCount reservation(s)</div>
                             </td>
-                            <td class="text-end">
-                                <form asp-controller="Admin" asp-action="ToggleMedicineStatus" method="post" asp-antiforgery="true" class="d-inline">
-                                    <input type="hidden" name="medicineId" value="@item.Id" />
-                                    <input type="hidden" name="searchTerm" value="@Model.SearchTerm" />
-                                    <input type="hidden" name="activeFilter" value="@Model.ActiveFilter" />
-                                    @if (item.IsActive)
-                                    {
+                            <td class="text-end text-nowrap">
+                                @if (!item.IsActive)
+                                {
+                                    <button type="button"
+                                            class="btn btn-teal btn-sm rounded-pill px-3 fw-semibold js-review-approve-btn"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#reviewApproveMedicineModal"
+                                            data-medicine-id="@item.Id"
+                                            data-name-en="@item.NameEn"
+                                            data-name-ar="@item.NameAr"
+                                            data-generic="@item.GenericName"
+                                            data-strength="@item.Strength"
+                                            data-form="@item.DosageForm"
+                                            data-pack="@item.PackageSize"
+                                            data-category-id="@item.CategoryId"
+                                            data-rx-type="@((int)item.PrescriptionType)"
+                                            data-requested-by="@item.RequestedBySummary"
+                                            data-suggested-class="@item.PharmacySuggestedClass">
+                                        <i class="bi bi-shield-check me-1"></i>Review &amp; Approve
+                                    </button>
+                                    <button type="button"
+                                            class="btn btn-outline-secondary btn-sm rounded-pill px-3 ms-1 js-update-rx-btn"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#updateRegulatoryClassModal"
+                                            data-medicine-id="@item.Id"
+                                            data-medicine-name="@item.NameEn (@item.Strength)"
+                                            data-rx-type="@((int)item.PrescriptionType)">
+                                        <i class="bi bi-sliders me-1"></i>Update Class
+                                    </button>
+                                }
+                                else
+                                {
+                                    <button type="button"
+                                            class="btn btn-outline-teal btn-sm rounded-pill px-3 js-update-rx-btn"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#updateRegulatoryClassModal"
+                                            data-medicine-id="@item.Id"
+                                            data-medicine-name="@item.NameEn (@item.Strength)"
+                                            data-rx-type="@((int)item.PrescriptionType)">
+                                        <i class="bi bi-sliders me-1"></i>Update Class
+                                    </button>
+                                    <form asp-controller="Admin" asp-action="ToggleMedicineStatus" method="post" asp-antiforgery="true" class="d-inline ms-1">
+                                        <input type="hidden" name="medicineId" value="@item.Id" />
+                                        <input type="hidden" name="searchTerm" value="@Model.SearchTerm" />
+                                        <input type="hidden" name="activeFilter" value="@Model.ActiveFilter" />
                                         <button type="submit"
                                                 class="btn btn-outline-danger btn-sm rounded-pill px-3"
                                                 onclick="return confirm('Deactivate @item.NameEn? It will be hidden from new search & catalog additions without deleting historical records.');">
                                             <i class="bi bi-pause-circle me-1"></i>Deactivate
                                         </button>
-                                    }
-                                    else
-                                    {
-                                        <button type="submit" class="btn btn-outline-teal btn-sm rounded-pill px-3">
-                                            <i class="bi bi-check-circle me-1"></i>Activate
-                                        </button>
-                                    }
-                                </form>
+                                    </form>
+                                }
                             </td>
                         </tr>
                     }
@@ -140,6 +244,8 @@ else
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
+                    <partial name="_OpenFdaAutofillPanel" model="@("adminFda")" />
+
                     <div class="row g-3">
                         <div class="col-md-6">
                             <label for="medNameEn" class="form-label fw-semibold">English Name <span class="text-danger">*</span></label>
@@ -175,18 +281,21 @@ else
                             </select>
                         </div>
                         <div class="col-md-6">
-                            <label for="medRxType" class="form-label fw-semibold">Prescription Type <span class="text-danger">*</span></label>
+                            <label for="medRxType" class="form-label fw-semibold">Regulatory Classification <span class="text-danger">*</span></label>
                             <select class="form-select" id="medRxType" name="PrescriptionType" required>
                                 @foreach (PrescriptionType rx in Enum.GetValues<PrescriptionType>())
                                 {
                                     <option value="@((int)rx)">@rx.ToDisplayName()</option>
                                 }
                             </select>
+                            <div class="form-text small">
+                                Verify Egyptian regulatory status (especially Controlled items like Tramadol or Pregabalin).
+                            </div>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer border-top">
-                    <button type="button" class="btn btn-light rounded-pill px-3" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn tawafar-btn-subtle rounded-pill px-3" data-bs-dismiss="modal">Cancel</button>
                     <button type="submit" class="btn btn-teal rounded-pill px-4 fw-semibold">
                         <i class="bi bi-plus-circle me-1"></i>Add Medicine
                     </button>
@@ -195,3 +304,218 @@ else
         </div>
     </div>
 </div>
+
+<div class="modal fade" id="reviewApproveMedicineModal" tabindex="-1" aria-labelledby="reviewApproveMedicineModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <form asp-controller="Admin" asp-action="ReviewAndApproveMedicine" method="post" asp-antiforgery="true">
+                <input type="hidden" name="MedicineId" id="reviewMedId" value="" />
+                <input type="hidden" name="SearchTerm" value="@Model.SearchTerm" />
+                <input type="hidden" name="ActiveFilter" value="@Model.ActiveFilter" />
+
+                <div class="modal-header border-bottom">
+                    <h5 class="modal-title fw-bold" id="reviewApproveMedicineModalLabel">
+                        <i class="bi bi-shield-check text-teal me-2"></i>Review &amp; Approve Medicine
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="bg-body-tertiary border rounded-3 p-3 mb-3">
+                        <div class="fw-bold" id="reviewMedTitle"></div>
+                        <div class="small text-body-secondary" id="reviewMedDetails"></div>
+                        <div class="small text-teal mt-1 d-none" id="reviewMedRequestMeta"></div>
+                    </div>
+
+                    <div class="alert alert-warning border-0 py-2 px-3 small mb-3 d-flex align-items-start gap-2">
+                        <i class="bi bi-exclamation-triangle-fill mt-1"></i>
+                        <div>
+                            <strong>Regulatory Verification:</strong> Confirm the Arabic name, Egyptian category, and regulatory classification before publishing. Controlled drugs (such as Tramadol or Pregabalin) must be marked <strong>Controlled</strong> so reservations remain blocked.
+                        </div>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="reviewMedNameAr" class="form-label fw-semibold">
+                                Arabic Name <span class="text-danger">*</span>
+                            </label>
+                            <input type="text"
+                                   class="form-control"
+                                   id="reviewMedNameAr"
+                                   name="NameAr"
+                                   dir="rtl"
+                                   lang="ar"
+                                   maxlength="200"
+                                   required />
+                        </div>
+                        <div class="col-md-6">
+                            <label for="reviewMedCategory" class="form-label fw-semibold">
+                                Egyptian Category <span class="text-danger">*</span>
+                            </label>
+                            <select class="form-select" id="reviewMedCategory" name="CategoryId" required>
+                                @foreach (var cat in Model.Categories)
+                                {
+                                    <option value="@cat.Id">@cat.NameEn (@cat.NameAr)</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="reviewMedRxType" class="form-label fw-semibold">
+                                Verified Regulatory Class <span class="text-danger">*</span>
+                            </label>
+                            <select class="form-select" id="reviewMedRxType" name="PrescriptionType" required>
+                                @foreach (PrescriptionType rx in Enum.GetValues<PrescriptionType>())
+                                {
+                                    <option value="@((int)rx)">@rx.ToDisplayName()</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="reviewMedNote" class="form-label fw-semibold">
+                                Review Note <span class="text-body-secondary fw-normal small">(Optional)</span>
+                            </label>
+                            <input type="text"
+                                   class="form-control"
+                                   id="reviewMedNote"
+                                   name="ReviewNote"
+                                   maxlength="300"
+                                   placeholder="e.g., Verified against EDA schedule" />
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-top">
+                    <button type="button" class="btn tawafar-btn-subtle rounded-pill px-3" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-teal rounded-pill px-4 fw-semibold">
+                        <i class="bi bi-check2-circle me-1"></i>Approve &amp; Activate Medicine
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="updateRegulatoryClassModal" tabindex="-1" aria-labelledby="updateRegulatoryClassModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <form asp-controller="Admin" asp-action="UpdateMedicineRegulatoryClass" method="post" asp-antiforgery="true">
+                <input type="hidden" name="MedicineId" id="rxModalMedId" value="" />
+                <input type="hidden" name="SearchTerm" value="@Model.SearchTerm" />
+                <input type="hidden" name="ActiveFilter" value="@Model.ActiveFilter" />
+
+                <div class="modal-header border-bottom">
+                    <h5 class="modal-title fw-bold" id="updateRegulatoryClassModalLabel">
+                        <i class="bi bi-sliders text-teal me-2"></i>Update Regulatory Classification
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="small text-body-secondary mb-3" id="rxModalMedSummary"></p>
+                    <div class="mb-3">
+                        <label for="rxModalSelect" class="form-label fw-semibold">
+                            Regulatory Class <span class="text-danger">*</span>
+                        </label>
+                        <select class="form-select" id="rxModalSelect" name="PrescriptionType" required>
+                            @foreach (PrescriptionType rx in Enum.GetValues<PrescriptionType>())
+                            {
+                                <option value="@((int)rx)">@rx.ToDisplayName()</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label for="rxModalReason" class="form-label fw-semibold">
+                            Audit Note <span class="text-body-secondary fw-normal small">(Optional)</span>
+                        </label>
+                        <input type="text"
+                               class="form-control"
+                               id="rxModalReason"
+                               name="Reason"
+                               maxlength="300"
+                               placeholder="Document reason for regulatory classification change..." />
+                    </div>
+                </div>
+                <div class="modal-footer border-top">
+                    <button type="button" class="btn tawafar-btn-subtle rounded-pill px-3" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-teal rounded-pill px-4 fw-semibold">
+                        <i class="bi bi-save me-1"></i>Save Classification
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/openfda-autofill.js" asp-append-version="true"></script>
+    <script>
+        (function () {
+            if (window.TawafarOpenFda) {
+                window.TawafarOpenFda.attach({
+                    rootSelector: '#adminFdaRoot',
+                    applyRegulatoryHint: true,
+                    postImportHint: 'Add the Arabic name and verify the Egyptian category and regulatory classification.',
+                    fields: {
+                        nameEn: '#medNameEn',
+                        genericName: '#medGeneric',
+                        strength: '#medStrength',
+                        dosageForm: '#medDosageForm',
+                        packageSize: '#medPackageSize',
+                        categorySelect: '#medCategory',
+                        rxSelect: '#medRxType',
+                        focusAfterImport: '#medNameAr'
+                    }
+                });
+            }
+
+            const reviewMedId = document.getElementById('reviewMedId');
+            const reviewTitle = document.getElementById('reviewMedTitle');
+            const reviewDetails = document.getElementById('reviewMedDetails');
+            const reviewRequestMeta = document.getElementById('reviewMedRequestMeta');
+            const reviewNameAr = document.getElementById('reviewMedNameAr');
+            const reviewCategory = document.getElementById('reviewMedCategory');
+            const reviewRxType = document.getElementById('reviewMedRxType');
+            const reviewNote = document.getElementById('reviewMedNote');
+
+            document.querySelectorAll('.js-review-approve-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    if (reviewMedId) reviewMedId.value = btn.dataset.medicineId || '';
+                    if (reviewTitle) reviewTitle.textContent = `${btn.dataset.nameEn || ''} (${btn.dataset.strength || ''})`;
+                    if (reviewDetails) {
+                        reviewDetails.textContent = `${btn.dataset.generic || ''} • ${btn.dataset.form || ''} • ${btn.dataset.pack || ''}`;
+                    }
+                    if (reviewNameAr) reviewNameAr.value = btn.dataset.nameAr || '';
+                    if (reviewCategory && btn.dataset.categoryId) reviewCategory.value = btn.dataset.categoryId;
+                    if (reviewRxType && btn.dataset.rxType !== undefined) reviewRxType.value = btn.dataset.rxType;
+                    if (reviewNote) reviewNote.value = '';
+
+                    if (reviewRequestMeta) {
+                        const reqBy = btn.dataset.requestedBy || '';
+                        const suggested = btn.dataset.suggestedClass || '';
+                        if (reqBy || suggested) {
+                            const parts = [];
+                            if (reqBy) parts.push(`Requested by: ${reqBy}`);
+                            if (suggested) parts.push(`Pharmacy suggested: ${suggested}`);
+                            reviewRequestMeta.textContent = parts.join(' • ');
+                            reviewRequestMeta.classList.remove('d-none');
+                        } else {
+                            reviewRequestMeta.textContent = '';
+                            reviewRequestMeta.classList.add('d-none');
+                        }
+                    }
+                });
+            });
+
+            const rxMedId = document.getElementById('rxModalMedId');
+            const rxMedSummary = document.getElementById('rxModalMedSummary');
+            const rxSelect = document.getElementById('rxModalSelect');
+            const rxReason = document.getElementById('rxModalReason');
+
+            document.querySelectorAll('.js-update-rx-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    if (rxMedId) rxMedId.value = btn.dataset.medicineId || '';
+                    if (rxMedSummary) rxMedSummary.textContent = `Medicine: ${btn.dataset.medicineName || ''}`;
+                    if (rxSelect && btn.dataset.rxType !== undefined) rxSelect.value = btn.dataset.rxType;
+                    if (rxReason) rxReason.value = '';
+                });
+            });
+        })();
+    </script>
+}
